@@ -19,7 +19,7 @@ class Control:
                 self.stop.set()
                 return
             if self.active:raise RuntimeError('Busy')
-            if kind not in ('initial','due','retry','offline','export','all'):raise ValueError('Unknown action')
+            if kind not in ('initial','due','retry','gaps','offline','export','all'):raise ValueError('Unknown action')
             self.stop.clear()
             self.active=kind
             self.note='Working'
@@ -89,7 +89,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('mode',choices=['serve','initial','offline','due','retry','all','export','init'],default='serve',nargs='?')
+    parser.add_argument('mode',choices=['serve','initial','offline','due','retry','gaps','all','export','init'],default='serve',nargs='?')
     parser.add_argument('--port',type=int,default=8787)
     parser.add_argument('--no-browser',action='store_true')
     args=parser.parse_args()

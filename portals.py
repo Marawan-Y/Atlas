@@ -16,6 +16,10 @@ def adapter(link):
     parsed=urlsplit(link)
     host=parsed.hostname or ''
     token=parsed.path.strip('/').split('/')[0]
+    if re.fullmatch(r'[a-z0-9-]+[.]recruitee[.]com',host):return 'recruitee',host
+    if re.fullmatch(r'[A-Za-z0-9_-]+',token):
+        if host in ('jobs.smartrecruiters.com','careers.smartrecruiters.com'):return 'smartrecruiters',token
+        if host=='apply.workable.com':return 'workable',token
     if host in ('boards.greenhouse.io','job-boards.greenhouse.io'):
         if token=='embed': token=parse_qs(parsed.query).get('for',[''])[0]
         if token and re.fullmatch(r'[\w.-]+',token):return 'greenhouse',token
@@ -66,10 +70,33 @@ def parse(provider,token,data):
             desc=' '.join([p.get('descriptionPlain') or '',p.get('additionalPlain') or '']+
                           [x.get('content','') for x in p.get('lists',[])])
             yield job(p['id'],p['text'],cat.get('location',''),p['hostedUrl'],desc,cat.get('commitment',''))
+    elif provider in ('smartrecruiters','recruitee','workable'):
+        key={'smartrecruiters':'content','recruitee':'offers','workable':'results'}[provider]
+        rows=obj[key]
+        if not isinstance(rows,list):raise ValueError('Invalid listings')
+        if obj.get('nextPage') or obj.get('totalFound',len(rows))>len(rows):
+            raise ValueError('Incomplete provider feed')
+        for row in rows:
+            title=row.get('title') or row.get('name')
+            link=row.get('careers_url') or row.get('url') or row.get('application_url')
+            if not link and provider=='smartrecruiters' and str(row.get('id','')).isdigit():
+                link='https://jobs.smartrecruiters.com/'+token+'/'+str(row['id'])
+            if not link and provider=='workable' and row.get('shortcode'):
+                link='https://apply.workable.com/'+token+'/j/'+row['shortcode']+'/'
+            yield job(row.get('id'),title,row.get('city',''),link,row.get('description',''))
     else: raise ValueError('Unknown provider')
 
 def public_feed(client,provider,token):
-    if provider=='greenhouse':
+    if provider=='recruitee':
+        host=token
+        link='https://'+host+'/api/offers/'
+    elif provider=='smartrecruiters':
+        host='api.smartrecruiters.com'
+        link='https://'+host+'/v1/companies/'+token+'/postings?limit=100'
+    elif provider=='workable':
+        host='apply.workable.com'
+        link='https://'+host+'/api/v1/widget/accounts/'+token
+    elif provider=='greenhouse':
         host='boards-api.greenhouse.io'
         link='https://'+host+'/v1/boards/'+token+'/jobs?content=true'
     elif provider=='ashby':
@@ -92,6 +119,8 @@ class Page(HTMLParser):
         self.anchor=''
         self.label=[]
         self.ld=[]
+        self.payloads=[]
+        self.json_script=False
         self.inside=False
         self.visible=[]
         self.suppress=False
@@ -99,6 +128,7 @@ class Page(HTMLParser):
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if tag in ('script','style'):self.suppress=True
+        if tag=='script':self.json_script=a.get('type')=='application/json' or a.get('id')=='__NEXT_DATA__'
         if tag=='script' and 'ld+json' in (a.get('type') or ''):self.inside=True
         if tag=='a':
             self.anchor=clean(urljoin(self.base,a.get('href') or ''))
@@ -108,10 +138,12 @@ class Page(HTMLParser):
             if u and adapter(u)[0]!='html':self.links.append((u,'embed'))
     def handle_data(self,value):
         if self.inside:self.ld.append(value)
+        if self.json_script:self.payloads.append(value)
         if not self.suppress:
             self.visible.append(value)
             if self.anchor:self.label.append(value)
     def handle_endtag(self,tag):
+        if tag=='script':self.json_script=False
         if tag in ('script','style'):self.inside=self.suppress=False
         if tag=='a' and self.anchor:
             self.links.append((self.anchor,' '.join(self.label).strip()))

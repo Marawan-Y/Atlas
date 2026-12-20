@@ -11,6 +11,7 @@ from enrich import discover, website
 from portals import Page, CAREER, adapter, public_feed
 from taxonomy import classify
 from language import infer
+from signals_v2 import embedded as embedded_jobs,ownership
 
 class Cached(Client):
     """Bounded public page cache, separate from the durable business data."""
@@ -66,10 +67,19 @@ def identity(c,text):
     if re.fullmatch('[A-Z0-9]{18}[0-9]{2}',c['lei']) and re.search(r'(?<!\w)'+re.escape(c['lei'])+r'(?!\w)',text,re.I):return 'LEI on page'
     flat=' '+norm(text)+' '
     reg=norm(c['reg_no'])
-    if len(c['namekey'])<5 or ' '+c['namekey']+' ' not in flat:return ''
+    exact=' '+c['namekey']+' ' in flat
+    street=norm(c.get('street',''))
+    if len(c['namekey'])<5:return ''
+    if not exact:
+        # Limited spelling flexibility only with independent address evidence.
+        if not (len(street)>5 and ' '+street+' ' in flat and
+                c['namekey'].replace(' ','') in flat.replace(' ','') and
+                re.fullmatch(r'\d{5}',c['postcode']) and ' '+c['postcode']+' ' in flat):
+            return ''
     stated=re.findall(r'\b(hr[ab]|vr|pr|gnr)\s*(\d+)\b',flat)
     if stated and reg.strip() and re.search(r'\d',reg):
         if not any((k+n)==reg.replace(' ','') for k,n in stated):return ''
+    if not exact:return 'name variant + street + postcode'
     if reg and re.search(r'\d',reg) and ' '+reg+' ' in flat:return 'legal name + registration'
     if re.fullmatch(r'\d{5}',c['postcode']) and ' '+c['postcode']+' ' in flat:
         return 'legal name + postcode'
@@ -141,6 +151,7 @@ def inspect(c,net,cfg):
             return data
         data.update(verified=1,website=home.base)
         add('Identity',c['name'],proof.base,match,'reviewed' if 'operator' in match else 'matched')
+        ownership(home,c,add,data)
         pages=[('Overview',home)]
         grouped={}
         careers=[]
@@ -170,6 +181,7 @@ def inspect(c,net,cfg):
             if kind in ('About','Overview','Product'):
                 suggestion=infer(text[:12000])
                 cat=classify(text[:4000])
+                rule_matched=cat!='Unknown'
                 if suggestion:
                     label,cosine,words=suggestion
                     add('Model signal',label,p.base,'TF-IDF '+str(cosine)+' • '+', '.join(words),'inferred')
@@ -177,6 +189,10 @@ def inspect(c,net,cfg):
                 if cat!='Unknown':
                     add('Sector signal',cat,p.base,'text classification','inferred')
                     if not data['industry']:data['industry']=cat
+                    if suggestion and suggestion[0]!=cat:
+                        add('Sector conflict',suggestion[0]+' vs '+cat,p.base,'classifier disagreement','review')
+                    elif suggestion and rule_matched:
+                        add('Sector consensus',cat,p.base,'text evidence','signal')
                 if re.search(r'\b(we operate in|offices in|standorte in|wir sind in) (?:over |mehr als )?(?:[2-9]|[1-9]\d+) (?:countries|ländern)',text,re.I):
                     add('Operations','Multinational',p.base,'statement','inferred')
                     if data['scope']=='Unknown':data['scope']='Multinational signal'
@@ -211,7 +227,7 @@ def inspect(c,net,cfg):
                 data['readable']=1
                 add('Feed',feed,board,'public ATS')
             else:
-                jobs=list(p.postings())
+                jobs=list(p.postings())+list(embedded_jobs(p))
                 data['readable']=int(bool(jobs))
                 for u,t in p.links:
                     if same(u,p.base) and 5<len(t)<160 and ROLE.search(t):
@@ -223,7 +239,11 @@ def inspect(c,net,cfg):
                 signals(j['desc'][:12000]+' '+j['title'],j['url'])
         except (Unavailable,ValueError,KeyError,TypeError) as e:
             warnings.append('Careers '+str(e))
-            data['retryable']=not any(x in str(e) for x in ('403','429','Disallowed','cooldown','denied'))
+            data['until']=getattr(e,'until',0)
+            data['retryable']=not any(x in str(e) for x in ('403','Disallowed','denied'))
     complete=data['verified'] and data['industry'] and data['readable'] and not warnings
+    if not data['verified']:warnings.append('Missing verified site')
+    if not data['industry']:warnings.append('Missing industry')
+    if not trusted_board:warnings.append('Missing trusted career source')
     data.update(result='complete' if complete else 'partial',reason=' | '.join(warnings)[:500])
     return data

@@ -1,0 +1,87 @@
+Quick tests (population test run separately)
+test_bad_snapshot (test_core.Checks.test_bad_snapshot) ... ok
+test_bulk (test_core.Checks.test_bulk) ... ok
+test_cache (test_core.Checks.test_cache) ... ok
+test_csv_zip (test_core.Checks.test_csv_zip) ... ok
+test_exclusive (test_core.Checks.test_exclusive) ... ok
+test_export_filters (test_core.Checks.test_export_filters) ... ok
+test_feed_outage (test_core.Checks.test_feed_outage) ... complete | 1 | No tasks remaining
+ok
+test_http (test_core.Checks.test_http) ... ok
+test_identity_conflict (test_core.Checks.test_identity_conflict) ... complete | 1 | No tasks remaining
+ok
+test_import_verified (test_core.Checks.test_import_verified) ... complete | 1 | No tasks remaining
+ok
+test_multiple_candidates (test_core.Checks.test_multiple_candidates) ... complete | 1 | No tasks remaining
+ok
+test_no_false_negative (test_core.Checks.test_no_false_negative) ... complete | 1 | No tasks remaining
+complete | 2 | No tasks remaining
+ok
+test_no_website (test_core.Checks.test_no_website) ... ok
+test_official_link_cannot_override_conflict (test_core.Checks.test_official_link_cannot_override_conflict) ... complete | 1 | No tasks remaining
+ok
+test_ownership (test_core.Checks.test_ownership) ... ok
+test_pipeline (test_core.Checks.test_pipeline) ... complete | 1 | No tasks remaining
+complete | 2 | No tasks remaining
+ok
+test_priority_and_scope (test_core.Checks.test_priority_and_scope) ... ok
+test_registration_conflict_even_same_postcode (test_core.Checks.test_registration_conflict_even_same_postcode) ... ok
+test_retry (test_core.Checks.test_retry) ... complete | 1 | No tasks remaining
+ok
+test_robots_and_urls (test_core.Checks.test_robots_and_urls) ... ok
+test_source_down (test_core.Checks.test_source_down) ... paused | 1 | Discovery suspended. DiscoveryDown HTTP 503
+ok
+test_sources (test_core.Checks.test_sources) ... ok
+test_stop_and_recovery (test_core.Checks.test_stop_and_recovery) ... paused | 1 | Operator pause
+complete | 1 | No tasks remaining
+ok
+test_text_model (test_core.Checks.test_text_model) ... ok
+test_wikidata (test_core.Checks.test_wikidata) ... ok
+test_population (test_scale.Scale.test_population) ... skipped 'Set ATLAS_SCALE=1 for the 250,100-row test'
+test_auto_resume (test_v2.Release.test_auto_resume) ... cooldown | discovery | DiscoveryDown HTTP 429 at www.wikidata.org until 1797798020
+complete | 1 | No tasks remaining
+ok
+test_discovery_outage_drains_sites (test_v2.Release.test_discovery_outage_drains_sites) ... paused | 1 | Discovery suspended. DiscoveryDown HTTP 503
+ok
+test_dynamic_and_parent (test_v2.Release.test_dynamic_and_parent) ... complete | 1 | No tasks remaining
+ok
+test_feeds (test_v2.Release.test_feeds) ... ok
+test_gaps_and_reasons (test_v2.Release.test_gaps_and_reasons) ... complete | 1 | No tasks remaining
+ok
+test_health (test_v2.Release.test_health) ... ok
+test_ror (test_v2.Release.test_ror) ... ok
+test_sector_conflict (test_v2.Release.test_sector_conflict) ... ok
+test_v1_resume_and_backup (test_v2.Release.test_v1_resume_and_backup) ... Verified V1 backup: <temporary-backup>
+ok
+test_variant_and_conflict (test_v2.Release.test_variant_and_conflict) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 3.686s
+
+OK (skipped=1)
+Full offline population test (earlier run during V2 development)
+test_population (test_scale.Scale.test_population) ... ingested | Germany_Companies_ALL_part01of04.csv.gz | 62525
+ingested | Germany_Companies_ALL_part02of04.csv.gz | 62525
+ingested | Germany_Companies_ALL_part03of04.csv.gz | 62525
+ingested | Germany_Companies_ALL_part04of04.csv.gz | 62525
+Counts {'Bayern': 49011, 'Nordrhein-Westfalen': 47607, 'Baden-Württemberg': 34273, 'Hessen': 20872, 'Niedersachsen': 18267, 'Berlin': 14235, 'Hamburg': 13145, 'Unknown': 10731, 'Rheinland-Pfalz': 9262, 'Sachsen': 7873, 'Schleswig-Holstein': 7568, 'Brandenburg': 4322, 'Thüringen': 3240, 'Sachsen-Anhalt': 2872, 'Mecklenburg-Vorpommern': 2332, 'Saarland': 2281, 'Bremen': 2209} {'Unknown': 149294, 'Holding & management': 23617, 'Finance & insurance': 16143, 'Real estate': 11125, 'Industrial & engineering': 8621, 'Professional services': 7582, 'Construction': 6024, 'Energy & utilities': 5512, 'Transport & logistics': 4103, 'Health & life sciences': 3411, 'Commerce': 3236, 'Media & telecom': 2388, 'Research & education': 1937, 'Food & agriculture': 1663, 'Software & IT': 1480, 'Automotive & mobility': 1357, 'Environment & materials': 1176, 'Hospitality': 1015, 'Robotics & automation': 416}
+Bootstrap & group seconds 20.42
+complete | 1 | No tasks remaining
+Offline queue seconds 44.27
+Outcomes {'failed': 9, 'unresolved': 236331}
+ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 79.994s
+
+OK
+Browser interaction probe
+Browser Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) QtWebEngine/5.15.2 Chrome/83.0.4103.122 Safari/537.36
+labels 20 Matching records250,100Active entities236,340Industry data2Verified sites0Readable careers0
+Width 1390 / document 1375 / map height 620
+1 – 30 of 10,952
+ENTITY PROFILE363 Immobilien GmbHCoverage0% • includes historical signalsMissingidentity, industry,
+Run coverage panel ready
+filter q=&status=active&sector=&state=&form=&scope=&parent=&result=&proof=&provider= seq 4
+Search records 52
+PASS

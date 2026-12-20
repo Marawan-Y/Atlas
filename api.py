@@ -1,5 +1,6 @@
 """Read-only contract for Atlas, matching and vacancy consumers."""
 import csv,json,os,time
+from resilience import grade
 from datetime import datetime,timezone
 from pathlib import Path
 from registry import norm,OUT
@@ -52,6 +53,7 @@ def profile(db,key):
     for k in ('detail','search','namekey'):obj.pop(k)
     for k,table in [('facts','fact'),('links','evidence'),('attempts','attempt')]:
         obj[k]=[dict(r) for r in db.execute(f'select * from {table} where lei=? order by rowid desc'+(' limit 30' if k=='attempts' else ''),(key,))]
+    obj['quality']=grade(obj,obj['facts'])
     return obj
 
 def progress(db):
@@ -67,7 +69,15 @@ def progress(db):
         if len(latest)>1:
             elapsed=(datetime.fromisoformat(latest[0][0])-datetime.fromisoformat(latest[-1][0])).total_seconds()
             if elapsed>0:rate=round(3600*(len(latest)-1)/elapsed,1)
-    return dict(rate=rate,coverage=coverage,run=dict(row) if row else None,remaining=remaining,outcomes=result,
+    sources=[]
+    if db.execute("select 1 from sqlite_master where name='health'").fetchone():
+        sources=[dict(x) for x in db.execute('''select * from health
+          order by until>? desc,errors desc,ok desc limit 20''',(time.time(),))]
+    lanes=dict(db.execute('''select case when priority>=2 then 'sites' else 'discovery' end,count(*)
+                        from task group by 1'''))
+    gaps=dict(db.execute('''select kind,count(distinct lei) from fact join company using(lei)
+         where status='active' and kind in ('Product','Project','Role','Technology','Team') group by kind'''))
+    return dict(sources=sources,lanes=lanes,signals=gaps,rate=rate,coverage=coverage,run=dict(row) if row else None,remaining=remaining,outcomes=result,
                 events=[dict(r) for r in db.execute('select * from event order by rowid desc limit 10')])
 
 def safe(v):

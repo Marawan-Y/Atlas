@@ -29,3 +29,5 @@ CREATE INDEX IF NOT EXISTS history ON attempt(lei,stamp);
 CREATE TABLE IF NOT EXISTS fact(lei TEXT REFERENCES company,kind TEXT,value TEXT,url TEXT,basis TEXT,confidence TEXT,first_seen TEXT,last_seen TEXT,PRIMARY KEY(lei,kind,value,url,basis));
 CREATE INDEX IF NOT EXISTS facets ON fact(kind,value,lei);
 CREATE TABLE IF NOT EXISTS archive(lei TEXT,checked TEXT,payload TEXT);
+CREATE TABLE IF NOT EXISTS health(host TEXT PRIMARY KEY,ok INTEGER,errors INTEGER,last TEXT,until INTEGER,spacing REAL);
+CREATE INDEX IF NOT EXISTS lane ON task(phase,priority DESC,ready,lei);
