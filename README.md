@@ -1,3 +1,5 @@
+> **V2** — [Arabic upgrade walkthrough, decision log and acceptance limits](docs/V2-AUDIT.md) · [Test evidence](docs/V2-RESULTS.txt). Use the existing installation. Run `python atlas.py init` with the server stopped before resuming. New command `python atlas.py gaps` reviews missing fields after any open run. The original HTML walkthrough describes V1.
+
 # Atlas | Company Intelligence · System 01
 
 Explore a fixed 8 December 2026 German legal-entity snapshot and enrich active entities without candidate data. The registry is bundled. Four compressed files are the authoritative input. Each installation builds its own SQLite database. No keys, pip packages, CV, external map services or cloud accounts are required.

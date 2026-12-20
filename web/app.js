@@ -81,7 +81,7 @@ async function profile(lei){
  $('shade').hidden=$('profile').hidden=false;
  $('profile').scrollTop=0;$('detail').textContent='Loading…';$('close').focus();
  const c=await api('companies/'+lei);if(lei!==profileID)return;
- const desc={'LEI':lei,'Registry':c.registry_url,'Status':c.status,'Legal form':c.form,'Registration':c.reg_no,
+ const desc={'Coverage':c.quality.percent+'% • includes historical signals','Missing':c.quality.missing.join(', ')||'None','LEI':lei,'Registry':c.registry_url,'Status':c.status,'Legal form':c.form,'Registration':c.reg_no,
  'Founded':c.registered,'Office':[c.street,c.postcode,c.city].join(' '),'State':c.state+(!c.raw_state&&c.state!=='Unknown'?' • inferred, same city + postcode':''),
  'Original city':c.raw_city,'Sector':c.sector,'Basis':c.industry||(c.sector==='Unknown'?'Unknown':'Name signal only'),
  'Parent':c.parent,'Parent HQ':c.parent_country,'Operations':c.scope,'Site':c.website,'Site basis':c.site_basis,
@@ -133,12 +133,15 @@ async function progress(){
  $('outcomes').innerHTML=cards(d.outcomes);
  const c=d.coverage;
  $('quality').innerHTML=items({'Site candidates (including matched)':c.candidates,'Matched domains':c.matched,'Career links':c.career_links,'Readable careers':c.readable,'Industry data':c.industry,'Parent HQ':c.parent,'Operating footprint':c.operations},(key,n)=>'<div class="item">'+key+'<b>'+fmt(n||0)+' · '+(100*n/Math.max(1,c.active)).toFixed(2)+'%</b><i style="width:'+98*n/Math.max(1,c.active)+'%"></i></div>');
+ $('lanes').textContent='Site queue '+fmt(d.lanes.sites||0)+' · Discovery '+fmt(d.lanes.discovery||0)+' · Up to 20 hosts, cooldowns first';
+ $('sources').innerHTML=d.sources.map(h=>'<p><b>'+esc(h.host)+'</b> · '+fmt(h.ok)+' OK / '+fmt(h.errors)+' errors · '+esc(h.last)+' · '+h.spacing.toFixed(1)+'s spacing '+(h.until>Date.now()/1000?' · Wait until '+new Date(h.until*1000).toLocaleString():'')+'</p>').join('')||'<p>No V2 requests recorded yet.</p>';
+ $('quality').innerHTML+=['Product','Project','Role','Technology','Team'].map(k=>'<div class="item">'+k+' evidence (history)<b>'+fmt(d.signals[k]||0)+'</b></div>').join('');
  $('events').innerHTML=d.events.map(e=>'<p>'+esc([e.time,e.kind,e.subject,e.message].join(' · '))+'</p>').join('');
  document.querySelectorAll('[data-action]').forEach(b=>b.disabled=b.dataset.action==='pause'?!d.active:!!d.active)
 }
 $('refresh').onclick=progress;
 document.querySelectorAll('[data-action]').forEach(b=>b.onclick=async()=>{
- const act=b.dataset.action;if(['initial','due','retry'].includes(act)&&!confirm('Start public online research? Company names may be sent to Wikidata.'))return;
+ const act=b.dataset.action;if(['initial','due','retry','gaps'].includes(act)&&!confirm('Start public online research? Company names may be sent to Wikidata.'))return;
  await get('/control/'+act,{method:'POST',headers:{'X-Atlas':document.querySelector('meta[name=token]').content}});progress()
 });
 setInterval(()=>{if(!$('work').hidden)progress()},6000);

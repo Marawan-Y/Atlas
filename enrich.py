@@ -64,7 +64,10 @@ def zip_rows(z):
                 yield from csv_rows(io.TextIOWrapper(stream,encoding='utf-8-sig',newline=''))
 
 def records(path):
-    if path.suffix=='.zip':
+    if path.name.endswith('.ror.jsonl'):
+        from signals_v2 import ror_rows
+        yield from ror_rows(path)
+    elif path.suffix=='.zip':
         yield from zip_rows(path)
     else:
         with (gzip.open if path.suffix=='.gz' else open)(path,'rt',encoding='utf-8-sig',newline='') as f:
@@ -169,7 +172,7 @@ def run_sources(db,client,cfg,refresh=False):
     csv.field_size_limit(2_000_000)
     issues=[]
     files=sorted(p for p in (ROOT/'imports').glob('*') if p.name!='approved.csv' and
-                 p.name.lower().endswith(('.csv','.zip','.csv.gz')))
+                 p.name.lower().endswith(('.csv','.zip','.csv.gz','.ror.jsonl')))
     for src in [*cfg['sources'],*files,ROOT/'imports'/'approved.csv']:
         local=isinstance(src,Path)
         label=src.name if local else src

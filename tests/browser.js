@@ -19,6 +19,7 @@ async function test(){
  document.querySelector('[data-lei]').click();await until(()=>$('detail').textContent.includes('Registry'),'profile')
  await signal($('detail').textContent.slice(0,100))
  $('close').click();$('monitor').click();await until(()=>$('quality').textContent.includes('Matched domains'),'work')
+ assert($('sources').textContent.length>0,'health panel');
  await signal('Run coverage panel ready')
  $('explore').click();$('reset').click();F.elements.status.value='active';F.elements.status.dispatchEvent(new Event('change',{bubbles:true}));
  await signal('filter '+params()+' seq '+seq);await until(()=>summary.total===236340,'active filter '+JSON.stringify(summary.total))

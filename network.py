@@ -5,11 +5,14 @@ import re
 import socket
 import time
 import ssl
+from resilience import delay as retry_delay,category
 import urllib.parse as url
 import urllib.robotparser as robots
 
 class Unavailable(Exception):
-    pass
+    def __init__(self,message,until=0):
+        self.until=until
+        super().__init__(message)
 
 def clean(raw):
     """Accept public HTTPS URLs only. DNS is checked again for each connection."""
@@ -54,7 +57,9 @@ class Client:
         self.locks=[threading.RLock() for _ in range(257)]
         self.rules={}
         self.last={}
-        self.blocked=set()
+        self.health={}
+        self.dirty=set()
+        self.mutex=threading.Lock()
         self.until=float('inf')
         self.calls=0
         self.ctx=ssl.create_default_context()
@@ -65,10 +70,39 @@ class Client:
     def _raw(self,link,limit,delay,timeout):
         p=url.urlsplit(link)
         with self.locks[hash(p.hostname)%257]:
-            return self._request(p,limit,delay,timeout)
+            h=p.hostname
+            stats=self.health.setdefault(h,[0,0,'',0,1.3])
+            if stats[3]>time.time():
+                raise Unavailable(f'{h} cooldown: {stats[2]}',stats[3])
+            try:
+                ans=self._request(p,limit,max(delay,stats[4]),timeout)
+                code=ans[0]
+                if code in (403,429,502,503,504):
+                    raise Unavailable(f'HTTP {code} at {h}',stats[3])
+                if code>=400:
+                    stats[1]+=1
+                    stats[2]=f'HTTP {code}'
+                else:
+                    stats[0]+=1
+                    stats[2]='OK'
+                    stats[4]=max(1.3,stats[4]*.9)
+                return ans
+            except Unavailable as e:
+                stats[1]+=1
+                stats[2]=category(str(e))+': '+str(e)[:140]
+                stats[4]=min(30,stats[4]*2)
+                raise
+            finally:
+                with self.mutex:self.dirty.add(h)
+
+    def flush(self,db):
+        with self.mutex:
+            changed=[(h,*self.health[h]) for h in self.dirty]
+            self.dirty.clear()
+        db.executemany('insert or replace into health values(?,?,?,?,?,?)',changed)
 
     def _request(self,p,limit,delay,timeout):
-        if p.hostname in self.blocked: raise Unavailable('Host on cooldown')
+
         pause=self.last.get(p.hostname,0)+delay-time.monotonic()
         if time.monotonic()+max(pause,0)>=self.until:
             raise Unavailable('Run time budget reached')
@@ -83,8 +117,9 @@ class Client:
             con.request('GET',p.path+('?' +p.query if p.query else ''),
                         headers={'User-Agent':self.agent,'Accept-Encoding':'identity'})
             r=con.getresponse()
-            if r.status in (403,429):
-                self.blocked.add(p.hostname)
+            if r.status in (403,429,502,503,504):
+                seconds=retry_delay(r.getheader('Retry-After'),300 if r.status==429 else 30)
+                self.health[p.hostname][3]=int(time.time())+seconds+1
             if r.status!=200: return r.status,r.getheader('Location',''),b''
             if r.getheader('Content-Encoding','identity')!='identity':
                 raise Unavailable('Unsupported transfer encoding')
@@ -106,13 +141,13 @@ class Client:
                 if code in (404,410): parser.allow_all=True
                 elif code==200:
                     body=data.decode('utf-8-sig','replace')
-                    if '<html' in body.lower():break
+                    if '<html' in body.lower():raise Unavailable('robots HTML instead of policy')
                     parser.parse(body.splitlines())
                 elif code in (301,302,307,308) and loc:
                     path=clean(url.urljoin(path,loc))
                     if not path or url.urlsplit(path).hostname!=host:break
                     continue
-                else:break
+                else:raise Unavailable(f'robots HTTP {code} at {host}')
                 if len(self.rules)>4000:self.rules.clear()
                 self.rules[host]=parser
                 break
