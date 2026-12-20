@@ -1,0 +1,22 @@
+{
+  "Germany_Companies_ALL_part01of04.csv.gz": {
+    "rows": 62525,
+    "bytes": 6080405,
+    "sha256": "0f41e3e321d4e85da03f351bebdc21cb2ee0603a327db2f936b02b52089dad3c"
+  },
+  "Germany_Companies_ALL_part02of04.csv.gz": {
+    "rows": 62525,
+    "bytes": 5955464,
+    "sha256": "92f3dbd60475109be15974e1b6f5a2f518e84c331e6b87e1802931f4c543cdb1"
+  },
+  "Germany_Companies_ALL_part03of04.csv.gz": {
+    "rows": 62525,
+    "bytes": 5924726,
+    "sha256": "762d140cbc4e0f93a092d5a58f43818f26155cad7c154458144dc7aad661831e"
+  },
+  "Germany_Companies_ALL_part04of04.csv.gz": {
+    "rows": 62525,
+    "bytes": 5994191,
+    "sha256": "f5728941afd32c5d30d99525d707c741ec5e05c83c6dbc6c7bf8d1b1925e954d"
+  }
+}

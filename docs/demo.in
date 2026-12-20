@@ -1,0 +1,27 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas — تجربة النظام</title>
+<style>
+*{box-sizing:border-box}body{max-width:1120px;padding:18px;margin:auto;background:#f2f5ef;color:#143633;font:16px/1.7 Tahoma,Arial,sans-serif}
+article,header{padding:20px;border-radius:20px;margin-top:12px;background:white}header{background:#103634;color:white}header b{color:#d5f786}h1,h2,p{margin:4px 0}h1{font-size:clamp(22px,4vw,36px)}p{font-size:15px}small{color:#56746a}nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button,select{font:inherit;background:white;border-radius:9px;border:1px solid #d5e0dc;padding:8px 12px;color:#11463e;cursor:pointer}button.on{background:#086651;color:white}button:hover{border-color:#23735e}section{display:grid;grid-template-columns:1fr 1fr;gap:12px}article{min-width:0}svg{width:100%;max-height:590px}svg g{cursor:pointer}svg g:hover rect{fill:#dbff93}#sample{max-height:550px;overflow:auto}#sample div,#proof div{border-top:1px solid #e1ece3;padding:10px 0;overflow-wrap:anywhere}#out{color:#005d50;background:#e4f6e8;border-radius:12px;padding:14px;margin:12px 0}code{overflow-wrap:anywhere}#proof{max-height:420px;overflow:auto}ol{padding-right:22px}li{margin:8px 0}select{max-width:100%}strong{font-size:22px}summary{cursor:pointer}details{margin-top:12px}
+@media(max-width:720px){section{display:block}body{padding:10px}article{padding:14px}}
+</style>
+<header><b>ATLAS　 /　 SYSTEM 01　 •　 OFFLINE DEMO</b><h1>إزاي نعرف الشركة بتعمل إيه؟</h1><p>من خريطة التسجيل إلى مراجعة الدليل. تجربة محلية من غير إرسال أي بيانات.</p></header>
+<nav><button class="on" id="a">١ • استكشف السجل</button><button id="b">٢ • جرّب قرارات الإثراء</button></nav>
+<main id="first"><section><article><h2>ألمانيا · <bdi id="total"></bdi> سجل</h2><p>اضغط على مدينة. الأعداد من ملفات المشروع الحقيقية، ومواضع العلامات تقريبية.</p><svg viewBox="0 0 530 674" id="map"></svg><small>Natural Earth via QGIS • عناوين التسجيل</small></article>
+<article id="right"><select id="city"></select><h2 id="n"></h2><p>أول ١٢ مثال فقط في الديمو. التطبيق الكامل بيفتح القائمة كلها. التصنيف هنا إشارة تقريبية من الاسم أو حقل النشاط.</p><div dir="ltr" id="sample"></div></article></section></main>
+<main id="second" hidden><article><h2>شركة روبوتات افتراضية من Regensburg</h2><p>أربع تجارب على نفس الكود بردود محلية محفوظة، منفصلة عن ملفات الشركات. غيّر السيناريو وشوف القرار والدليل.</p><nav id="switch"></nav><div id="out"></div></article><section>
+<article><h2>مسار المعالجة</h2><ol><li>تسجيل الاسم القانوني والرمز البريدي 93047.</li><li>فحص الموقع والبحث عن Impressum.</li><li>لو الهوية اتطابقت، نفحص المنتجات والمشاريع والفريق.</li><li>نفحص صفحة التوظيف والبوابة المرتبطة بيها لو قدرنا نوصل.</li><li>بنحفظ الأدلة المتاحة والنتيجة وسبب أي فجوة.</li></ol><details open><summary>الطلبات بالترتيب</summary><div dir="ltr" id="calls"></div></details></article>
+<article><h2>المعلومات المحفوظة</h2><div id="proof" dir="ltr"></div></article></section></main>
+<script>
+const d=___DATA___, $=s=>document.getElementById(s),fmt=n=>n.toLocaleString('en-US'),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+$('total').textContent=fmt(d.count);
+function tab(i){$('first').hidden=i;$('second').hidden=!i;$('a').className=i?'':'on';$('b').className=i?'on':''}
+$('a').onclick=()=>tab(false);$('b').onclick=()=>tab(true)
+function select(s){$('city').value=s;$('n').textContent=fmt(d.cities[s])+' سجل';$('sample').innerHTML=d.samples[s].map(x=>'<div><b>'+esc(x.name)+'</b><br><small>'+esc(x.postcode+' · '+x.status+' · '+x.sector)+'</small></div>').join('');$('sample').scrollTop=0}
+for(let s of Object.keys(d.cities))$('city').add(new Option(s,s));$('city').onchange=e=>select(e.target.value)
+$('map').innerHTML=d.geometry.regions.map(([s,path])=>'<path fill="#9ad4c0" stroke="white" d="'+path+'"/>').join('')+['Berlin','München','Regensburg','Hamburg','Köln','Frankfurt am Main','Bremen','Stuttgart','Leipzig','Dresden','Hannover','Münster'].map(k=>{
+let [x,y]=d.geometry.cities[k];return '<g data-city="'+k+'" transform="translate('+x+' '+y+')"><rect x="-47" y="-25" width="94" height="48" rx="8" fill="white" stroke="#358978"/><text font-family="Arial" text-anchor="middle" fill="#11463e" font-size="15" font-weight="bold">'+k.split(' ')[0]+'</text><text text-anchor="middle" font-family="Arial" y="17" font-size="14">'+fmt(d.cities[k])+'</text></g>'}).join('')
+$('map').onclick=e=>{let g=e.target.closest('g');if(g){select(g.dataset.city);if(innerWidth<721)$('right').scrollIntoView()}}
+select('München')
+function show(i){const r=d.traces[i];$('out').innerHTML='<strong>'+r.outcome+'</strong>　'+['تطابقت الهوية وقرأنا مصدر الوظائف. ده مش إثبات إن الوظيفة متاحة حاليًا.','الرمز البريدي مختلف. رفضنا ربط الشركة بالموقع.','بوابة التوظيف متعطلة. احتفظنا بباقي الأدلة.','الموقع متعطل. انتهت المحاولات من غير اختلاق بيانات.'][i];$('calls').innerHTML=r.calls.map(x=>'<code>'+esc(x)+'</code>').join('<br>');$('proof').innerHTML=r.facts.map(f=>'<div><b>'+esc(f.kind)+'</b> · '+esc(f.value)+'<br><small>'+esc(f.basis+' | '+f.url)+'</small></div>').join('')||'No evidence';Array.from($('switch').children).forEach((el,k)=>el.className=k===i?'on':'')}
+;['تطابق','تعارض','بوابة متعطلة','موقع متعطل'].forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>show(i);$('switch').append(b)});show(0)
+</script></html>

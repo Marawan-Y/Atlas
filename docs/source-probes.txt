@@ -1,0 +1,2 @@
+Wikidata Unavailable [Errno -3] Temporary failure in name resolution
+CORDIS Unavailable [Errno -3] Temporary failure in name resolution

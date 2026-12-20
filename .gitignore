@@ -1,0 +1,8 @@
+state/
+output/
+__pycache__/
+*.pyc
+imports/*
+!imports/README.md
+.venv/
+.env

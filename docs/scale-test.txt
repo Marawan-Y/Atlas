@@ -1,0 +1,15 @@
+test_population (test_scale.Scale.test_population) ... ingested | Germany_Companies_ALL_part01of04.csv.gz | 62525
+ingested | Germany_Companies_ALL_part02of04.csv.gz | 62525
+ingested | Germany_Companies_ALL_part03of04.csv.gz | 62525
+ingested | Germany_Companies_ALL_part04of04.csv.gz | 62525
+Counts {'Bayern': 49011, 'Nordrhein-Westfalen': 47607, 'Baden-Württemberg': 34273, 'Hessen': 20872, 'Niedersachsen': 18267, 'Berlin': 14235, 'Hamburg': 13145, 'Unknown': 10731, 'Rheinland-Pfalz': 9262, 'Sachsen': 7873, 'Schleswig-Holstein': 7568, 'Brandenburg': 4322, 'Thüringen': 3240, 'Sachsen-Anhalt': 2872, 'Mecklenburg-Vorpommern': 2332, 'Saarland': 2281, 'Bremen': 2209} {'Unknown': 149294, 'Holding & management': 23617, 'Finance & insurance': 16143, 'Real estate': 11125, 'Industrial & engineering': 8621, 'Professional services': 7582, 'Construction': 6024, 'Energy & utilities': 5512, 'Transport & logistics': 4103, 'Health & life sciences': 3411, 'Commerce': 3236, 'Media & telecom': 2388, 'Research & education': 1937, 'Food & agriculture': 1663, 'Software & IT': 1480, 'Automotive & mobility': 1357, 'Environment & materials': 1176, 'Hospitality': 1015, 'Robotics & automation': 416}
+Bootstrap & group seconds 25.91
+complete | 1 | No tasks remaining
+Offline queue seconds 42.91
+Outcomes {'failed': 9, 'unresolved': 236331}
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 79.881s
+
+OK

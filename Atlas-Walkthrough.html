@@ -1,0 +1,49 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas | دليل المنتج والهندسة</title>
+<style>
+*{box-sizing:border-box}body{max-width:1040px;margin:auto;background:#f4f6f1;color:#123635;padding:18px;font:16px/1.85 Tahoma,Arial,sans-serif}
+header,section,details{padding:22px;border-radius:20px;margin:12px 0;background:white;break-inside:avoid}header{background:#113a3b;color:white;padding:28px}small,code,bdi{direction:ltr;unicode-bidi:isolate}small{font:bold 13px monospace;color:#086456;letter-spacing:1px}header small{color:#d5fa91}h1,h2,h3,p{margin:4px 0}h1{font-size:clamp(25px,4vw,36px)}h2{font-size:22px}.tiles,.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}.tiles div,.flow div{padding:15px;border-radius:14px;background:#dff4e9}strong{display:block;font:700 27px Arial;color:#115e4f}.flow div{background:#eef1eb}a{color:#006759}nav{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}
+summary{font-weight:bold;cursor:pointer}code{background:#e5f1ee;color:#153a37;padding:3px 6px;border-radius:4px;display:inline-block;max-width:100%;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #dfe7df;padding:10px;text-align:right}th{background:#eff4ef}ol,ul{padding-right:22px}li{margin:6px 0}.warn{background:#fff0d6}p{overflow-wrap:anywhere}
+@media(max-width:600px){body{padding:10px;font-size:15px}header,section,details{padding:14px}.tiles,.flow{grid-template-columns:1fr 1fr}.tiles div,.flow div{padding:10px}td,th{padding:6px}strong{font-size:21px}}
+</style>
+<header><small>ATLAS　 /　 SYSTEM 01　 •　 20 DEC 2026</small><h1>من سجل قانوني إلى دليل شركات قابل للبحث</h1><p>دليل المنتج والتصميم والمراجعة. الهدف إنك تعرف مين الشركة، إيه اللي نعرفه عنها، وإيه الدليل قبل ما نرشّحها لأي شخص.</p></header>
+<nav><a href="#start">التشغيل</a><a href="#case">حالة استخدام</a><a href="#design">المعمارية</a><a href="#choice">القرارات</a><a href="#test">التدقيق</a><a href="#integration">التكامل</a></nav>
+<section><small>01 / BUSINESS CASE</small><h2>المشكلة اللي بنحلها</h2><p>كل مرة نبدأ البحث من الصفر بنكرر تحديد موقع الشركة ونفس التحقق من الهوية. Atlas بيحفظ الشغل ده مرة لكل كيان، ويفصل تحديث المعلومات المتغيرة عن بناء السجل. المقياس التجاري المفيد هو عدد الشركات اللي عندها مصدر توظيف موثوق وقابل للقراءة، وتكلفة اكتشاف المصدر الصحيح.</p>
+<div class="tiles"><div><strong>250,100</strong>سجل قانوني</div><div><strong>236,340</strong>نشط حسب اللقطة</div><div><strong>13,227</strong>متوقف</div><div><strong>533</strong>حالة مجهولة</div></div><p>الأرقام خاصة بملفات 8 ديسمبر 2026. الشركة القانونية ممكن تكون صندوق أو جمعية أو شركة تابعة. الأرقام مش تعداد لكل أصحاب العمل في ألمانيا.</p></section>
+<section id="start"><small>02 / GET STARTED</small><h2>أول تشغيل على Windows</h2>
+<ol><li>فك الملف المضغوط كامل في مجلد قابل للكتابة. استخدم Python 3.10 أو أحدث. مفيش مكتبات محتاجة تثبيت.</li>
+<li>افتح <code>START.cmd</code>. البرنامج بيتحقق من الملفات الأربعة ويبني قاعدة محلية وبعدين يفتح المتصفح. فتح الخريطة لوحده مش بيبدأ أي بحث بره جهازك.</li>
+<li>افتح <bdi>Explore</bdi> لاختيار ولاية أو مدينة، أو للبحث بالاسم أو الرمز البريدي أو المهارة. من <bdi>More filters</bdi> تقدر تميّز الاستنتاجات عن المواقع اللي اتطابقت هويتها.</li>
+<li>لو عندك ملفات مصادر مرخصة إضافية، استخدم مجلد <code>imports/</code> وشوف ملف التعليمات جواه. استخدم <bdi>Import local data</bdi> للدمج من غير طلبات إنترنت.</li>
+<li>للبحث على الإنترنت، راجع إعدادات المصادر أولًا. من <bdi>Enrichment</bdi> اضغط <bdi>Start / resume full research</bdi> ووافق على البحث. البرنامج هيبعت أسماء شركات لمصدر البحث ويقرأ المواقع العامة. سيب نافذة التشغيل مفتوحة.</li>
+<li>تابع حالة التشغيل ومؤشرات التغطية. <bdi>Pause</bdi> بيسيب الطلبات الجارية تخلص. لو الكمبيوتر اتقفل افتح البرنامج واستخدم نفس زر الاستئناف. الدفعات تلقائية.</li>
+<li>بعد الانتهاء أو التوقّف، <bdi>Export CSV</bdi> بيكتب في <code>output/</code>. للتحديث اللاحق استخدم <bdi>Update due</bdi>. زر <bdi>Retry gaps</bdi> بيراجع الفجوات حتى لو موعدها لسه مجاش.</li></ol></section>
+<section id="case"><small>03 / USER WALKTHROUGH</small><h2>مثال عملي من الداتا الحقيقية</h2>
+<table><tr><th>مقر التسجيل</th><th>كل الحالات</th><th>النشط</th></tr>
+<tr><td>ميونيخ</td><td>10,952</td><td>10,050</td></tr><tr><td>ريجنسبورج</td><td>726</td><td>703</td></tr><tr><td>برلين</td><td>15,533</td><td>14,797</td></tr><tr><td>هامبورج</td><td>13,813</td><td>12,462</td></tr></table>
+<p>اختار Active الأول وبعدين دوس على ميونيخ. القائمة المفروض تعرض 10,050 سجل على صفحات. ابحث عن Laralab بالاسم وراجع حقل النشاط ورابط المصدر. لو فتحت قائمة مدينة تانية، كروت الملخص فوق الخريطة بتفضل خاصة بالفلاتر العامة. عدد المدينة موجود فوق القائمة.</p>
+<p>الخريطة بتعرض ولايات فعلية وعلامات تقريبية لمدن مختارة. دليل المدن فيه 11,641 تسمية، وممكن تلاقي اختلافات كتابة أو مدن بنفس الاسم. 10,731 سجل لسه من غير ولاية معروفة. اختار Unknown من فلتر الولاية لمراجعتهم.</p></section>
+<section id="design"><small>04 / ARCHITECTURE</small><h2>إيه اللي بيحصل من المدخلات للمخرجات؟</h2>
+<div class="flow"><div><b>١. السجل</b><br>قراءة الملفات ومراجعة البصمات والمعرّفات</div><div><b>٢. الربط الجماعي</b><br>بحث داخل مجموعات البيانات قبل الطلبات الفردية</div><div><b>٣. الطابور</b><br>مهمة لكل كيان نشط ودفعات متوازية</div><div><b>٤. الهوية</b><br>ربط الموقع بالكيان أو تسجيل تعارض</div></div>
+<div class="flow"><div><b>٥. القراءة</b><br>الموقع والمنتجات والمشاريع والتوظيف</div><div><b>٦. التصنيف</b><br>استخراج إشارات وتسجيل مصدرها</div><div><b>٧. الحفظ</b><br>حقائق مؤرخة ومحاولات وحالات</div><div><b>٨. الاستهلاك</b><br>خريطة وفلاتر وتصدير وواجهة بيانات</div></div>
+<p>لو اسم شركتين متشابه، النظام يراجع بيانات السجل في صفحة التعريف القانوني. عدم وضوح الهوية يحوّلها للمراجعة. لو الموقع مؤكد وبوابة الوظائف تعطلت، معلومات الشركة تفضل مفيدة والنتيجة تبقى جزئية. مفيش افتراض إن الوظائف صفر.</p></section>
+<section id="choice"><small>05 / ENGINEERING DECISIONS</small><h2>ليه الاختيارات دي؟</h2>
+<table><tr><th>القرار</th><th>السبب والحدود</th></tr>
+<tr><td>Python</td><td>ينفع على اللابتوب ويجمع القراءة والطلبات والاختبارات من غير خدمات سحابية. فصلنا الأدوار في ملفات مستقلة لتسهيل التعديل.</td></tr>
+<tr><td>SQLite + WAL</td><td>حفظ دائم وقراءة أثناء المعالجة وتثبيت النتيجة في معاملة واحدة. مناسب لجهاز واحد. التوزيع على سيرفرات متعددة محتاج قاعدة وطابور مشتركين.</td></tr>
+<tr><td>Thread pool</td><td>بيستغل انتظار الشبكة مع حد لعدد الطلبات. سرعة كل موقع مقيدة بشكل مستقل، وزيادة العمال مش بتلغي حدود المصدر.</td></tr>
+<tr><td>HTML + SVG</td><td>الخريطة تفتح محليًا بدون مفاتيح أو تكلفة استخدام. مفيش تحديد دقيق للعنوان أو تصيير 250 ألف نقطة وهمية.</td></tr>
+<tr><td>TF-IDF</td><td>تصنيف نصي محلي قابل للفحص من كلمات النشاط بالألماني والإنجليزي. المقارنة مع أوصاف فئات قصيرة، ودقتها لسه محتاجة عينة بشرية. ذكر تقنية في فريق واحد مش معناه إن كل الشركة بتستخدمها.</td></tr>
+<tr><td>تخزين الأدلة</td><td>المصدر والتاريخ وطريقة الاستخراج بيسمحوا بمراجعة كل إشارة. البيانات التاريخية ممكن تكون قديمة، فبنعرض آخر محاولة وتاريخ الرصد.</td></tr></table></section>
+<section id="test"><small>06 / ACCEPTANCE</small><h2>إيه اللي اتقاس فعلًا؟</h2>
+<p>النسخة المفكوكة من الحزمة اتجرّبت على Linux وPython 3.12.16. نجح 25 اختبار سريع، واختبار مستقل لكل السجلات شمل استعادة دفعة محجوزة وفحص العلاقات وسلامة القاعدة وإعادة قراءة ملف التصدير. اتجرّبت وظائف الواجهة في متصفح محلي على عرض 390 و1390 بكسل. الفحص شمل التفاعل وأبعاد الصفحة، ولم يشمل مراجعة بصرية لكل بكسل أو جهاز Windows حقيقي.</p>
+<div class="tiles"><div><strong>25.91 s</strong>استيراد وتجميع محلي</div><div><strong>42.91 s</strong>طابور دون اتصال</div><div><strong>79.88 s</strong>الاختبار الشامل بالتصدير</div></div>
+<p>الديمو المرفق <code>Atlas-Demo.html</code> بيعرض جزء من الشركات الحقيقية. التبويب التاني يتيح تجربة أربع حالات افتراضية من نفس محرك المعالجة، من غير تغيير السجل.</p></section>
+<section class="warn"><h2>حدود لازم تعرفها قبل التشغيل الشامل</h2>
+<ul><li>نتيجة الاختبار المحلي كانت 236,331 بدون نتيجة بحث و9 حالات رفض تجريبي لأننا عطّلنا اكتشاف الأسماء ورفضنا طلبات المواقع عمدًا. دي نتيجة اختبار للطابور، مش قياس لتغطية الإنترنت.</li>
+<li>Wikidata وCORDIS ماكانوش متاحين من بيئة التطوير. الوصول الفعلي ودقة الربط لكل شركة لسه محتاجين قياس على شبكة تسمح بالاستخدام. لو المصدر المشترك تعطل النظام يوقف التوزيع ويحفظ الدور.</li>
+<li>الملفات فيها 6 مواقع و2 وصف نشاط فقط. عند البداية 149,294 سجل بتصنيف قطاع غير معروف. النشاط المستنتج من الاسم تقدير. نطاق العمليات بيتسجل منفصل عن بلد الشركة الأم، ومقر التسجيل الألماني وحده مش دليل على نطاق العمل.</li>
+<li>لو كل كيان احتاج طلب فردي واحد لنفس المصدر، فاصل 1.3 ثانية بين الطلبات لوحده يساوي حوالي 85 ساعة. التقدير يتغير حسب الربط الجماعي والمحاولات والتوقف. المواقع اللي بتعتمد على JavaScript أو اللي بترفض الوصول ممكن تفضل ناقصة.</li></ul></section>
+<section id="integration"><small>07 / HANDOFF</small><h2>إزاي السيستم التاني والتالت يستخدموا الداتا؟</h2>
+<p>المطابقة تقرأ الشركات والحقائق بالـLEI، وتستخدم المشاريع والمنتجات ومصادر الأدلة للتقييم. متابعة الوظائف تستفيد من روابط التوظيف القابلة للقراءة، وتراجع الإعلان الأصلي وقت الاستخدام. الاتنين خارج نطاق النسخة دي.</p>
+<p><code>GET /api/v1/companies?after=&amp;limit=100</code></p><p><code>GET /api/v1/companies/{lei}</code></p>
+<p>داخل الريبو هتلاقي <code>docs/ENGINEERING.md</code> لتفصيل كل موديول، و<code>docs/CONTRACT.md</code> لعقد التكامل ومثال Python، و<code>docs/AUDIT.md</code> للاختبارات والقيود. شغّل <code>TEST.cmd</code> لو عايز تعيد اختبارات البيانات، و<code>python browser_test.py</code> لاختبار الواجهة.</p></section></html>

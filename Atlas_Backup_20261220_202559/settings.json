@@ -1,0 +1,6 @@
+{
+  "workers": 8, "pages": 5, "attempts": 3, "retry_seconds": 10,
+  "cache_mb": 384, "cache_hours": 24, "refresh_days": 90,
+  "bulk_refresh_days": 30, "sources": ["wikidata", "cordis"],
+  "lookup": true, "contact": ""
+}

@@ -1,0 +1,43 @@
+test_bad_snapshot (test_core.Checks.test_bad_snapshot) ... ok
+test_bulk (test_core.Checks.test_bulk) ... ok
+test_cache (test_core.Checks.test_cache) ... ok
+test_csv_zip (test_core.Checks.test_csv_zip) ... ok
+test_exclusive (test_core.Checks.test_exclusive) ... ok
+test_export_filters (test_core.Checks.test_export_filters) ... ok
+test_feed_outage (test_core.Checks.test_feed_outage) ... complete | 1 | No tasks remaining
+ok
+test_http (test_core.Checks.test_http) ... ok
+test_identity_conflict (test_core.Checks.test_identity_conflict) ... complete | 1 | No tasks remaining
+ok
+test_import_verified (test_core.Checks.test_import_verified) ... complete | 1 | No tasks remaining
+ok
+test_multiple_candidates (test_core.Checks.test_multiple_candidates) ... complete | 1 | No tasks remaining
+ok
+test_no_false_negative (test_core.Checks.test_no_false_negative) ... complete | 1 | No tasks remaining
+complete | 2 | No tasks remaining
+ok
+test_no_website (test_core.Checks.test_no_website) ... ok
+test_official_link_cannot_override_conflict (test_core.Checks.test_official_link_cannot_override_conflict) ... complete | 1 | No tasks remaining
+ok
+test_ownership (test_core.Checks.test_ownership) ... ok
+test_pipeline (test_core.Checks.test_pipeline) ... complete | 1 | No tasks remaining
+complete | 2 | No tasks remaining
+ok
+test_priority_and_scope (test_core.Checks.test_priority_and_scope) ... ok
+test_registration_conflict_even_same_postcode (test_core.Checks.test_registration_conflict_even_same_postcode) ... ok
+test_retry (test_core.Checks.test_retry) ... complete | 1 | No tasks remaining
+ok
+test_robots_and_urls (test_core.Checks.test_robots_and_urls) ... ok
+test_source_down (test_core.Checks.test_source_down) ... paused | 1 | Discovery unavailable. Resume later. DiscoveryDown HTTP 503
+ok
+test_sources (test_core.Checks.test_sources) ... ok
+test_stop_and_recovery (test_core.Checks.test_stop_and_recovery) ... paused | 1 | Operator pause
+complete | 1 | No tasks remaining
+ok
+test_text_model (test_core.Checks.test_text_model) ... ok
+test_wikidata (test_core.Checks.test_wikidata) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.626s
+
+OK

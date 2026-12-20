@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas · German company explorer</title><link rel="stylesheet" href="/style.css">
+<meta name="token" content="__TOKEN__"><script defer src="/app.js"></script></head>
+<body><header><div class="wrap bar">
+<div class="logo"><svg width="35" height="35" viewBox="0 0 36 36"><path fill="#d5f786" d="M1 30 15 4h7L8 30zm11 0 12-22 11 22h-8l-4-9-4 9Z"/></svg>Atlas</div>
+<nav><button id="explore" class="selected">Explore</button><button id="monitor">Enrichment</button></nav>
+<span id="health">Local database</span></div></header>
+<main class="wrap"><div id="error" role="alert"></div>
+<div id="home"><div class="head"><div><small>GERMANY　/　REGISTRY SNAPSHOT　08 DEC 2026</small><h1>Company explorer</h1></div>
+<button id="reset">Reset filters ↺</button></div>
+<form id="filters"><input type="search" name="q" placeholder="Company, product, skill, LEI or postal code" aria-label="Search">
+<select name="status"><option value="">All statuses</option><option value="active">Active</option><option value="ceased">Ceased</option><option value="unknown">Unknown status</option></select>
+<select name="sector"><option value="">All industries</option></select>
+<select name="state"><option value="">All states</option></select>
+<button class="solid">Search</button>
+<details><summary>More filters　＋</summary><div class="extra">
+<select name="form"><option value="">Legal form</option></select>
+<select name="scope"><option value="">Operations</option><option>Multinational</option><option>Multinational signal</option><option>Germany only</option><option>Unknown</option></select>
+<select name="parent"><option value="">Parent HQ</option><option value="de">German parent</option><option value="other">Foreign parent</option><option value="unknown">Unknown parent</option></select>
+<select name="result"><option value="">Research outcome</option></select>
+<select name="proof"><option value="">Evidence</option></select>
+<select name="provider"><option value="">ATS</option></select>
+</div></details></form>
+<div id="stats" class="stats"></div>
+<div class="columns"><div>
+<section class="map"><div class="line"><h2>Registered offices</h2><div class="switch"><button id="pins" class="on">Cities</button><button id="states">States</button></div></div>
+<svg id="map" viewBox="0 0 530 674" aria-label="German states and city totals"></svg>
+<div id="legend"></div><p>Natural Earth via QGIS · Approximate city centres. Select a state or city. Directory includes places without pins.</p></section>
+<section><h2>Industry mix</h2><p>Includes inferred name signals. Use Evidence to narrow the results.</p><div id="mix"></div></section>
+</div>
+<section class="companies"><div class="line"><h2 id="heading">Directory</h2><button id="back">All cities</button></div>
+<div id="directory"><input id="findcity" type="search" placeholder="Find a registered city (e.g. Munich)"><div id="towns"></div></div>
+<div id="results" hidden><div id="subtitle"></div><div class="line" id="pager"><button id="prev">←</button><span id="range"></span><button id="next">→</button></div><div id="list"></div></div>
+</section></div></div>
+<div id="work" hidden><div class="head"><div><small>COMPANY INTELLIGENCE　/　SYSTEM 01</small><h1>Enrichment</h1></div><button id="refresh">Refresh ↻</button></div>
+<section><div class="line"><h2 id="activity">Ready</h2><span id="current"></span></div><div class="track"><div id="meter"></div></div><p id="runtext"></p>
+<div class="actions"><button class="solid" data-action="initial">Start / resume full research</button><button data-action="pause">Pause</button><button data-action="due">Update due</button><button data-action="retry">Retry gaps</button><button data-action="offline">Import local data</button><button data-action="export">Export CSV</button></div>
+<p>Online research sends company names to Wikidata and reads public sites. Keep the terminal open. Pause drains in-flight tasks. An unfinished run resumes before new work. Export after pausing.</p></section>
+<div class="stats" id="outcomes"></div><section><h2>Coverage of active entities</h2><p>Unverified links are leads. Operations can include inferred signals.</p><div id="quality"></div></section><section><h2>Activity log</h2><div id="events"></div></section></div>
+<footer>Atlas　 /　Private workspace　 ·　 Registered office ≠ operating location　 ·　 Estimates are labelled</footer>
+</main>
+<div id="shade" hidden></div><aside id="profile" role="dialog" aria-modal="true" aria-label="Company details" hidden><button id="close">Close ×</button><div id="detail"></div></aside>
+</body></html>

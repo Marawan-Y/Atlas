@@ -1,0 +1,5 @@
+# Atlas maintenance
+
+System 01 is employer intelligence only. Preserve the fixed input, manifest, identifiers and historical evidence. Registry counts and city totals must be reproducible. Keep discovery outcomes separate from coverage. Do not invent domains, hiring evidence, operational geography or current vacancies. Do not implement application submission here. Keep localhost controls private and external content inert.
+
+Read README.md and docs/ENGINEERING.md. Test with python -m unittest discover -s tests -v. Set ATLAS_SCALE=1 for the population suite. Use python browser_test.py after interface changes. Tests and demos must not send real requests to company websites. Never commit state, imported corrections, cache or exports. Bump the API version if breaking the consumer contract. Review docs/AUDIT.md for release limitations.
