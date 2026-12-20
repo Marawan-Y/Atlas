@@ -6,3 +6,4 @@ imports/*
 !imports/README.md
 .venv/
 .env
+Atlas_Backup_*/
