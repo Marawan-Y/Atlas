@@ -50,3 +50,9 @@ Export writes six files to output/. companies.csv holds the profile projection, 
 ## Maintenance
 
 Backup state/ only after closing the server and CLI. Keep settings, imports and input manifest with the backup. The disposable cache can be removed when idle. Restore the entire state directory to a separate copy of the same version. Never replace a live database or sync a live WAL. Keep the four gzip files intact. If a replacement manifest is required, create a new workspace and migrate reviewed data by exact identifiers after schema verification. A fresh copy will not deduplicate against a different installation.
+
+## V3 additions
+
+GET /api/v1/benchmark returns the frozen frame, per-source batch health and sample attribution, pool, metrics, targets (gates), accepted, last probe throughput, promoted count and preservation counts for the last non-publishing check. Fractions use 0–1. Missing denominators produce null. Counts in pool cover source-linked companies across the full registry, including existing sites. Sample membership is fixed before acquisition. The progress endpoint continues to describe the production queue. Only verify promotes V3 evidence. A successful check outside an existing task can create an attempt with a null run. Its V3 history is recorded in checks.csv.
+
+output/benchmark/ contains sample.csv (frozen membership plus current decisions), sources.csv (batch history), leads.csv (latest successful proposals), checks.csv (all site checks) and summary.json. Each file is replaced separately. Read after the writer finishes. Source strings are untrusted. CSV text is escaped for common spreadsheet formula prefixes. Never use leads.csv as the verified employer index.

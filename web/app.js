@@ -122,14 +122,27 @@ function tab(work){
  if(work)progress();else {load();api('filters').then(f=>{for(const v of f.provider)if(v&&!Array.from(F.elements.provider.options).some(o=>o.value===v))F.elements.provider.add(new Option(v,v))})}
 }
 $('explore').onclick=()=>tab(false);$('monitor').onclick=()=>tab(true);
+function showLab(data){
+ const m=data.metrics,f=data.frame,last=data.last;
+ const pct=v=>v==null?'Unmeasured':(v*100).toFixed(1)+'%';
+ $('frame').textContent=f.digest?'Fixed sample · '+fmt(f.size)+' of '+fmt(f.eligible)+' missing sites · '+fmt(f.strata)+' groups · '+f.digest.slice(0,12):'Use Local benchmark to freeze the first sample. No external requests.';
+ $('sampleStats').innerHTML=cards({'Candidates':m.candidates,'Conflicts':m.conflicts,'Missing':m.missing,'Checked':m.checked,'Site verified':m.verified,'Reviewed':m.reviewed});
+ $('sourceYield').innerHTML=data.sources.map(r=>'<div class="batch"><strong>'+esc(r.source)+'</strong><span>'+fmt(r.usable_links||0)+' linked</span><span>'+fmt(r.sample_hits)+' in sample</span><span>'+fmt(r.exclusive_hits)+' exclusive · '+fmt(r.selected_verified)+' selected &amp; verified</span></div>'+
+  (r.error?'<p class="issue">'+esc(r.error)+(r.usable_since?' · Using previous data from '+esc(r.usable_since):'')+'</p>':'')).join('');
+ $('pool').textContent='Registry · '+fmt(data.pool.leads)+' companies with leads · '+fmt(data.pool.conflicts)+' conflicts held · '+fmt(data.pool.untested)+' untested · '+fmt(data.promoted)+' promoted';
+ $('gates').textContent='Discovery '+pct(m.discovery)+' · Site verified '+pct(m.verified_share)+' · '+fmt(m.errors)+' check errors · Precision '+pct(m.precision)+' · '+(data.accepted?'Targets met':'Pending targets — '+Object.keys(data.gates).filter(k=>!data.gates[k]).join(', '));
+ $('preserved').textContent=data.preservation.mode?'Last non-publishing check · '+data.preservation.mode+' · '+(data.preservation.unchanged?'Production counts unchanged':'Production count mismatch'):'';
+ $('probe').textContent=last.mode?last.mode+' · '+fmt(last.checked)+' / '+fmt(last.total)+' checked · '+fmt(last.verified)+' verified · '+fmt(last.verified_per_hour)+' verified / h (this session)':'';
+}
 async function progress(){
+ showLab(await api('benchmark'));
  const d=await api('progress'),r=d.run,remaining=Object.values(d.remaining).reduce((a,b)=>a+b,0);
  const done=r?r.total-remaining:0;
  $('activity').textContent=d.active?'Running · '+d.active:d.note;
  $('current').textContent=r?'Run '+r.id+' · '+r.kind:'No research run';
  $('meter').style.width=(r&&r.total?100*done/r.total:0)+'%';
- $('runtext').textContent=r?fmt(done)+' of '+fmt(r.total)+' processed • '+fmt(remaining)+' remaining • '+(r.finished?'Ended '+r.finished:d.active?'Running':'Paused'):'All active companies are eligible for the first run.';
- if(d.rate&&d.active)$('runtext').textContent+=' • '+fmt(d.rate)+' / h • ~'+(remaining/d.rate).toFixed(1)+' h left (recent pace)';
+ $('runtext').textContent=r?fmt(done)+' of '+fmt(r.total)+' processed • '+fmt(remaining)+' remaining • '+(r.finished?'Ended '+r.finished:['initial','due','retry','gaps','all','verify'].includes(d.active)?'Running':'Paused'):'All active companies are eligible for the first run.';
+ if(d.rate&&d.active)$('runtext').textContent+=' • '+fmt(d.rate)+' recent terminal attempts / h';
  $('outcomes').innerHTML=cards(d.outcomes);
  const c=d.coverage;
  $('quality').innerHTML=items({'Site candidates (including matched)':c.candidates,'Matched domains':c.matched,'Career links':c.career_links,'Readable careers':c.readable,'Industry data':c.industry,'Parent HQ':c.parent,'Operating footprint':c.operations},(key,n)=>'<div class="item">'+key+'<b>'+fmt(n||0)+' · '+(100*n/Math.max(1,c.active)).toFixed(2)+'%</b><i style="width:'+98*n/Math.max(1,c.active)+'%"></i></div>');
@@ -141,8 +154,11 @@ async function progress(){
 }
 $('refresh').onclick=progress;
 document.querySelectorAll('[data-action]').forEach(b=>b.onclick=async()=>{
- const act=b.dataset.action;if(['initial','due','retry','gaps'].includes(act)&&!confirm('Start public online research? Company names may be sent to Wikidata.'))return;
- await get('/control/'+act,{method:'POST',headers:{'X-Atlas':document.querySelector('meta[name=token]').content}});progress()
+ const act=b.dataset.action;
+ const prompts={v3:'Fetch bulk sources and check sample sites without publishing?', 'v3-full':'Download bulk sources and the 1 GB graph, then check sample sites without publishing?',acquire:'Download the bulk datasets? No names are sent.',graph:'Download and scan the Common Crawl domain graph (about 1 GB)?',pilot:'Check sample sites without changing company profiles?',targeted:'Send up to 25 unmatched company names to Wikidata?',verify:'Check candidates across the full registry and write verified matches to production? This can proceed even below benchmark targets.'};
+ if((prompts[act]||['initial','due','retry','gaps'].includes(act))&&!confirm(prompts[act]||'Start public site research?'))return;
+ b.disabled=true;
+ try{await get('/control/'+act,{method:'POST',headers:{'X-Atlas':document.querySelector('meta[name=token]').content}})}finally{progress()}
 });
 setInterval(()=>{if(!$('work').hidden)progress()},6000);
 async function boot(){
