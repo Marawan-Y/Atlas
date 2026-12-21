@@ -142,7 +142,7 @@ class Checks(unittest.TestCase):
             threading.Thread(target=s.serve_forever,daemon=True).start()
             base='http://127.0.0.1:'+str(s.server_port)
             try:
-                for path in ['/','/app.js','/map.json','/style.css','/api/v1/summary','/api/v1/companies/DEMO','/api/v1/filters','/api/v1/progress']:
+                for path in ['/','/app.js','/map.json','/style.css','/api/v1/summary','/api/v1/companies/DEMO','/api/v1/filters','/api/v1/progress','/api/v1/benchmark']:
                     with urlopen(base+path) as r:self.assertEqual(r.status,200)
                 with self.assertRaises(HTTPError) as e:urlopen(Request(base+'/control/all',data=b''))
                 self.assertEqual(e.exception.code,403)

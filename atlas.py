@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import urlsplit,parse_qsl
 from contextlib import closing
 from engine import DATA,ROOT,run,connect,lock
-import api
+import api,benchmark
 
 TOKEN=secrets.token_urlsafe(32)
 class Control:
@@ -19,7 +19,7 @@ class Control:
                 self.stop.set()
                 return
             if self.active:raise RuntimeError('Busy')
-            if kind not in ('initial','due','retry','gaps','offline','export','all'):raise ValueError('Unknown action')
+            if kind not in ('initial','due','retry','gaps','offline','export','all')+benchmark.MODES:raise ValueError('Unknown action')
             self.stop.clear()
             self.active=kind
             self.note='Working'
@@ -74,6 +74,7 @@ class Handler(BaseHTTPRequestHandler):
                 if path=='/api/v1/summary':data=api.counts(db,q)
                 elif path=='/api/v1/companies':data=api.rows(db,q)
                 elif path.startswith('/api/v1/companies/'):data=api.profile(db,path.split('/')[-1])
+                elif path=='/api/v1/benchmark':data=benchmark.report(db)
                 elif path=='/api/v1/progress':
                     data=dict(api.progress(db),active=control.active,note=control.note)
                 elif path=='/api/v1/filters':
@@ -89,20 +90,12 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('mode',choices=['serve','initial','offline','due','retry','gaps','all','export','init'],default='serve',nargs='?')
+    parser.add_argument('mode',choices=['serve','initial','offline','due','retry','gaps','all','export','init']+list(benchmark.MODES),default='serve',nargs='?')
     parser.add_argument('--port',type=int,default=8787)
     parser.add_argument('--no-browser',action='store_true')
     args=parser.parse_args()
     if args.mode not in ('serve','export'):return 0 if run(args.mode) else 2
-    if args.mode=='serve' and (DATA/'atlas.db').exists():
-        from registry import get
-        with closing(connect(DATA/'atlas.db')) as db:
-            ready=db.execute("select 1 from sqlite_master where name='meta'").fetchone() and get(db,'seeded')
-        if not ready:run('init')
-        else:
-            from registry import bootstrap
-            with closing(connect(DATA/'atlas.db')) as db:bootstrap(db)
-    else:run('init')
+    run('init')
     if args.mode=='export':
         with lock(DATA),closing(connect(DATA/'atlas.db')) as db:api.export(db)
         return 0

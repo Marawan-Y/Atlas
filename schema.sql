@@ -31,3 +31,31 @@ CREATE INDEX IF NOT EXISTS facets ON fact(kind,value,lei);
 CREATE TABLE IF NOT EXISTS archive(lei TEXT,checked TEXT,payload TEXT);
 CREATE TABLE IF NOT EXISTS health(host TEXT PRIMARY KEY,ok INTEGER,errors INTEGER,last TEXT,until INTEGER,spacing REAL);
 CREATE INDEX IF NOT EXISTS lane ON task(phase,priority DESC,ready,lei);
+
+-- V3 source staging is separate from all production evidence and queue leases.
+CREATE TABLE IF NOT EXISTS v3_batch(
+ id INTEGER PRIMARY KEY, source TEXT NOT NULL, stamp TEXT NOT NULL, version TEXT,
+ rows_seen INTEGER, linked INTEGER, seconds REAL, error TEXT);
+CREATE INDEX IF NOT EXISTS v3_history ON v3_batch(source,id);
+CREATE TABLE IF NOT EXISTS v3_lead(
+ batch INTEGER REFERENCES v3_batch, lei TEXT REFERENCES company, domain TEXT,
+ website TEXT, proof TEXT, basis TEXT, weight INTEGER,
+ PRIMARY KEY(batch,lei,domain,proof));
+CREATE INDEX IF NOT EXISTS v3_entity ON v3_lead(lei,domain);
+CREATE VIEW IF NOT EXISTS v3_current AS
+ SELECT l.*,b.source FROM v3_lead l JOIN v3_batch b ON b.id=l.batch
+ WHERE l.batch IN (SELECT max(id) FROM v3_batch WHERE error='' GROUP BY source);
+CREATE TABLE IF NOT EXISTS v3_sample(
+ lei TEXT PRIMARY KEY REFERENCES company, stratum TEXT, baseline TEXT, ordinal INTEGER UNIQUE);
+CREATE TABLE IF NOT EXISTS v3_probe(
+ id INTEGER PRIMARY KEY, lei TEXT REFERENCES company, domain TEXT, stamp TEXT, mode TEXT,
+ verdict TEXT, reason TEXT, proof TEXT, seconds REAL, promoted INTEGER);
+CREATE INDEX IF NOT EXISTS v3_checks ON v3_probe(lei,domain,id);
+CREATE TABLE IF NOT EXISTS v3_label(
+ lei TEXT REFERENCES v3_sample, domain TEXT, correct INTEGER CHECK(correct IN (0,1)),
+ stamp TEXT, PRIMARY KEY(lei,domain));
+CREATE TABLE IF NOT EXISTS v3_choice(
+ lei TEXT PRIMARY KEY REFERENCES company, domain TEXT, website TEXT, source TEXT,
+ proof TEXT, basis TEXT, weight INTEGER, alternatives INTEGER);
+CREATE TABLE IF NOT EXISTS v3_lookup(
+ lei TEXT PRIMARY KEY REFERENCES v3_sample, stamp TEXT, hits INTEGER);

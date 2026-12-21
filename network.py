@@ -51,7 +51,7 @@ class PublicHTTPS(http.client.HTTPSConnection):
 
 class Client:
     def __init__(self,cfg):
-        self.agent='CompanyAtlas/2.0 (public company research'+(
+        self.agent='CompanyAtlas/3.0 (public company research'+(
             ', '+cfg['contact'] if cfg.get('contact') else '')+')'
         import threading
         self.locks=[threading.RLock() for _ in range(257)]
@@ -123,6 +123,17 @@ class Client:
             if r.status!=200: return r.status,r.getheader('Location',''),b''
             if r.getheader('Content-Encoding','identity')!='identity':
                 raise Unavailable('Unsupported transfer encoding')
+            if getattr(self,'sink',None) is not None:
+                size=0
+                while True:
+                    if self.cancel.is_set():raise InterruptedError('Download paused')
+                    block=r.read(1024*1024)
+                    if not block:break
+                    size+=len(block)
+                    if size>limit:raise Unavailable('Download exceeded size limit')
+                    self.sink.write(block)
+                if r.length not in (0,None):raise Unavailable('Incomplete download')
+                return 200,'',b''
             data=r.read(limit+1)
             if len(data)>limit: raise Unavailable('Response exceeded size limit')
             return 200,'',data

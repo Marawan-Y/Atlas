@@ -5,15 +5,15 @@ import time
 from email.utils import parsedate_to_datetime
 from contextlib import closing
 
-def migrate(path):
+def migrate(path, version="v2"):
     if not path.exists():
         return
     with closing(sqlite3.connect(path,timeout=60)) as db:
         if not db.execute("select 1 from sqlite_master where name='task'").fetchone():
             return
-        if db.execute("select 1 from meta where key='atlas_v2'").fetchone():
+        if db.execute("select 1 from meta where key=?",("atlas_"+version,)).fetchone():
             return
-        target=path.with_name('before-v2-'+str(time.time_ns())+'.sqlite')
+        target=path.with_name('before-'+version+'-'+str(time.time_ns())+'.sqlite')
         temp=target.with_suffix('.tmp')
         with closing(sqlite3.connect(temp)) as out:
             db.backup(out)
@@ -21,8 +21,8 @@ def migrate(path):
                 raise RuntimeError('Backup integrity check failed')
         os.replace(temp,target)
         with db:
-            db.execute("insert into meta values('atlas_v2',?)",(target.name,))
-        print('Verified V1 backup:',target,flush=True)
+            db.execute("insert into meta values(?,?)",("atlas_"+version,target.name))
+        print('Verified backup before '+version+':',target,flush=True)
 
 def delay(header,default=300):
     try:return max(1,int(header))

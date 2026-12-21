@@ -17,6 +17,8 @@ def settings():
                       cache_hours=720,refresh_days=365,bulk_refresh_days=365).items():
         if type(cfg[k])!=int or not (0 if k.startswith('cache') else 1)<=cfg[k]<=num:raise ValueError(k)
     if not isinstance(cfg['lookup'],bool) or not set(cfg['sources'])<={'wikidata','cordis'}:raise ValueError('sources/lookup')
+    if type(cfg.get('target_limit',25))!=int or not 1<=cfg.get('target_limit',25)<=25:
+        raise ValueError('target_limit')
     return cfg
 
 @contextmanager
@@ -37,6 +39,7 @@ def lock(folder):
 def prepare(db):
     bootstrap(db)
     with db:db.execute("insert or ignore into meta values('atlas_v2','fresh')")
+    with db:db.execute("insert or ignore into meta values('atlas_v3','fresh')")
     if not get(db,'seeded'):
         seeds(db)
         with db:put(db,'seeded',now())
@@ -137,8 +140,9 @@ def process(db,rid,cfg,net,stop,worker=inspect):
                 # Discovery shares one host, so leave capacity for site retries.
                 busy=sum(not c['website'] and c['priority']<2 for c in futures.values())
                 limit=min(2,max(1,cfg['workers']//2))
-                sites_only=blocked or (cfg['lookup'] and busy>=limit)
-                batch=claim(db,available,True) if available and cfg['lookup'] else []
+                guarded=cfg.get('sites_only',False)
+                sites_only=guarded or blocked or (cfg['lookup'] and busy>=limit)
+                batch=claim(db,available,True) if available and (guarded or cfg['lookup']) else []
                 if not sites_only and len(batch)<available:
                     room=available-len(batch)
                     batch+=claim(db,min(room,limit-busy) if cfg['lookup'] else room)
@@ -146,6 +150,12 @@ def process(db,rid,cfg,net,stop,worker=inspect):
                     futures[pool.submit(worker,c,net,cfg)]=c
             if not futures:
                 if stop.is_set():break
+                if cfg.get('sites_only') and db.execute('select 1 from task limit 1').fetchone():
+                    if not db.execute("select 1 from task where priority>=2 limit 1").fetchone():
+                        pause='Waiting for new domain evidence. Run benchmark / acquire, then pilot or verify.'
+                        break
+                    stop.wait(1)
+                    continue
                 if (pause or until>time.time()) and db.execute('select 1 from task limit 1').fetchone():
                     if db.execute("select 1 from task where priority>=2 limit 1").fetchone():
                         stop.wait(1)
@@ -200,16 +210,23 @@ def run(kind,stop=None,folder=DATA):
     cfg=settings()
     stop=stop or threading.Event()
     with lock(folder):
-        migrate(folder/'atlas.db')
+        migrate(folder/'atlas.db','v3')
         db=connect(folder/'atlas.db',True)
         net=None
         try:
             prepare(db)
             if kind=='init':return True
+            import benchmark
+            if kind in ('benchmark','score'):
+                return benchmark.execute(db,kind,cfg,None,stop,folder)
             if kind=='offline':
                 return not run_sources(db,None,cfg)
             net=Cached(cfg,folder/'cache.db')
             net.health={r[0]:list(r)[1:] for r in db.execute('select * from health')}
+            if kind in benchmark.MODES:
+                return benchmark.execute(db,kind,cfg,net,stop,folder)
+            # Do not let a resume drain the unknown population into name lookups.
+            cfg=dict(cfg,sites_only=True,lookup=False)
             existing=db.execute('select id from runs where finished is null').fetchone()
             issues=run_sources(db,None if existing else net,cfg)
             with db:
