@@ -4,6 +4,12 @@ Explore a fixed 8 December 2026 German legal-entity snapshot and enrich active e
 
 **Start here** — Open Atlas-Demo.html for an offline preview, then Atlas-Walkthrough.html for the Arabic design and business review. The dashboard itself is in English. Complete data access requires the app.
 
+## Engineering handoff and V4 review
+
+[Engineer brief](docs/engineering/MASTER_PROMPT.md) · [Project knowledge](docs/engineering/PROJECT_KNOWLEDGE.md) · [Work orders](docs/engineering/WORK_ORDERS.md) · [V4 runbook and audit](docs/engineering/V4_AUDIT.md)
+
+V4 and V4.1 are separate evaluation commands. The dashboard continues to use V3. Keep the original benchmark export before running any refresh.
+
 ## V3 · start with a benchmark
 
 [Arabic workflow and audit](docs/V3-AUDIT.md) · [Test record](docs/V3-RESULTS.md) · [Optional files](warehouse/README.md) · [Previous V2 audit](docs/V2-AUDIT.md)

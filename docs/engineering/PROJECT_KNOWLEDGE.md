@@ -1,0 +1,26 @@
+# Atlas System 01 · project knowledge
+
+Atlas is a local, single-user directory of German legal entities. A legal entity, a domain, an operating brand, a parent company and a hiring employer can all differ. Keep them separate. Candidate profiles, outreach and application submission are out of scope.
+
+## Data flow
+
+| Area | Entry points | Invariant |
+|---|---|---|
+| Snapshot | manifest.json, input/, registry.py, taxonomy.py | Four compressed parts from 8 December 2026. Preserve 250,100 rows, 236,340 active, LEI identity and city totals. |
+| Application | atlas.py, api.py, web/, docs/CONTRACT.md | Localhost only. Keep controls private and preserve API compatibility. |
+| Production | engine.py, schema.sql, resilience.py | One writer. Preserve state/atlas.db, pending tasks, history, reviews and evidence. |
+| Web | network.py, research.py, portals.py, signals_v2.py | Public HTTPS, robots and pacing. Identity proof precedes career evidence. |
+| V3 | feeds.py, warehouse.py, benchmark.py | Stage attributable sources, reconcile conflicts, freeze by LEI, pilot separately. The explicit verify command can write even when aggregate gates fail. |
+| V4 experiments | v4.py, discovery.py | Separate CLI reports under output/. No migration, automatic promotion, dashboard integration or change to V3 commands. |
+
+V2 isolated discovery failures from queued work. V3 added bulk sources and a fixed benchmark. The V3 base is [cddfdb8](https://github.com/Marawan-Y/Atlas/commit/cddfdb844083a4f5cd4f5c923efcfaa116b3298f). For subsequent history use the current Git log and [order register](WORK_ORDERS.md). The installation's current state is local and can change independently of Git.
+
+## Evidence as of 21 December 2026
+
+The operator's V3 sample came from 232,358 eligible entities across 144 strata. Its ordered LEI digest is `734238e9b0f062bf36d2c50a0713ec2782e0cc034caaa95128f3a0dd2dd037f6`. A fresh installation produces a different sample. Never regenerate the operator sample to satisfy a test.
+
+Common Crawl supplied all 157 sample hits before conflict resolution. Other feeds had useful registry links but contributed no sample hits. Of 1,000 entities, 144 had candidates, 13 conflicted and 843 remained missing. Of the 144, 32 passed identity checks, 95 returned errors and 17 lacked proof. Discovery was 14.4%, verified share 3.2%, reviewed precision unknown. No promotions. Even perfect recovery on these 144 cannot achieve 60% discovery. This is why the two orders measure different outcomes.
+
+V3 acceptance requires all gates in benchmark.py together. Check 1,000 rows, at least 60% discovery, three qualifying bulk sources, all candidates checked, at least 100 verified with every verification reviewed and at least 95% reviewed precision. Keep negative reviews bound to LEI and domain. Never count an unavailable site as an absent employer.
+
+Read [V3 audit](../V3-AUDIT.md), [V3 test history](../V3-RESULTS.md), [engineering notes](../ENGINEERING.md) and [V4 audit](V4_AUDIT.md) before reproducing results.
