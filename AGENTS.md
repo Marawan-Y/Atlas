@@ -9,3 +9,5 @@ For V3 read docs/V3-AUDIT.md. Keep the sample stable and preserve operator label
 ## Taking over work
 
 Start with the [engineer brief](docs/engineering/MASTER_PROMPT.md), [project knowledge](docs/engineering/PROJECT_KNOWLEDGE.md) and [work orders](docs/engineering/WORK_ORDERS.md). Read the [V4 audit](docs/engineering/V4_AUDIT.md) before touching discovery or network behavior. Check the actual branch and PR status. A work order describes scope, and its status determines what remains. Update the status and evidence in the same PR as each change.
+
+For WO-003 read docs/engineering/V42_AUDIT.md. Keep the console isolated from production. Run the synthetic console checks and, when the original exports are available, python -m tests.replay42. Preserve vetoes, old proof and unresolved alternatives. Never substitute simulated checks for live measurements.

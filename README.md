@@ -4,11 +4,15 @@ Explore a fixed 8 December 2026 German legal-entity snapshot and enrich active e
 
 **Start here** — Open Atlas-Demo.html for an offline preview, then Atlas-Walkthrough.html for the Arabic design and business review. The dashboard itself is in English. Complete data access requires the app.
 
+## V4.2 verification console
+
+With the original test worktree and pilot files, run `python benchmark42.py`. Review the [batch order, evidence rules, tests and rollback](docs/engineering/V42_AUDIT.md). The console opens idle. Start with P0. It uses a separate checkpoint and never publishes to the registry.
+
 ## Engineering handoff and V4 review
 
 [Engineer brief](docs/engineering/MASTER_PROMPT.md) · [Project knowledge](docs/engineering/PROJECT_KNOWLEDGE.md) · [Work orders](docs/engineering/WORK_ORDERS.md) · [V4 runbook and audit](docs/engineering/V4_AUDIT.md)
 
-V4 and V4.1 are separate evaluation commands. The dashboard continues to use V3. Keep the original benchmark export before running any refresh.
+V4 and V4.1 are separate evaluation commands. The original dashboard continues to use V3. Keep the original benchmark export before running any refresh.
 
 ## V3 · start with a benchmark
 
