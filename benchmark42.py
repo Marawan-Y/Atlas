@@ -1,4 +1,4 @@
-"""Private V4.2 console. Launch with python benchmark42.py from the pilot worktree."""
+"""Private V4.2.1 console. Launch with python benchmark42.py from the pilot worktree."""
 import argparse
 import json
 import threading
@@ -31,6 +31,8 @@ class Console(Handler):
         try:
             if self.path=='/pause':
                 runner.stop.set()
+            elif self.path.startswith('/retry/'):
+                runner.retry(self.path[7:])
             elif self.path.startswith('/start/'):
                 runner.start(self.path[7:])
             else:

@@ -26,8 +26,19 @@ def classify(reason):
     if status:
         code = int(status[1])
         return {401:'unauthorized', 403:'forbidden', 404:'not_found', 410:'gone',
-                429:'rate_limit', 503:'service_unavailable'}.get(code, f'http_{code//100}xx')
+                408:'request_timeout', 413:'payload_too_large', 429:'rate_limit', 502:'bad_gateway',
+                504:'gateway_timeout', 503:'service_unavailable'}.get(code, f'http_{code//100}xx')
     for tokens, category in [
+        (('cooldown',), 'cooldown'),
+        (('response exceeded size limit','download exceeded size limit'), 'response_too_large'),
+        (('time budget reached',), 'time_budget'),
+        (('host requests long delay',), 'crawl_delay'),
+        (('unsupported transfer encoding',), 'content_encoding'),
+        (('incomplete download', 'incomplete read', 'incompleteread'), 'incomplete_response'),
+        (('no public address',), 'non_public_address'),
+        (('connection reset', 'winerror 10054', 'forcibly closed'), 'connection_reset'),
+        (('remote end closed', 'remote disconnected'), 'remote_disconnect'),
+        (('network is unreachable', 'no route to host'), 'unreachable'),
         (('disallowed',), 'robots_denied'),
         (('robots html',), 'robots_html'),
         (('robots redirect',), 'robots_redirect'),
@@ -42,9 +53,10 @@ def classify(reason):
         (('getaddrinfo', 'resolution', 'name or service'), 'dns'),
         (('timed out', 'timeout'), 'timeout'),
         (('refused',), 'refused'),
+        (('too many redirects',), 'redirect_limit'),
         (('redirect',), 'redirect'),
         (('invalid https',), 'invalid_url'),
-        (('cooldown',), 'cooldown')]:
+        (('invalid ipv6', 'invalid url'), 'invalid_url')]:
         if any(t in msg for t in tokens):
             return category
     return 'other'

@@ -17,18 +17,33 @@ meter{width:45%;height:16px;accent-color:#087564}.bar{margin:9px 0;display:grid;
 #sources div,#compare div{border-top:1px solid #e1e9e5;padding:9px 0}#compare,#sources{margin-top:10px}
 #error{color:#a53620}aside{display:grid;gap:14px;align-content:start}
 @media(max-width:820px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}section,article{padding:14px}main{margin:16px auto}label{letter-spacing:0}}
+
+#inspect{margin:16px 0}#records{max-height:332px;overflow:auto;margin-top:12px}
+#records .job{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:center;overflow-wrap:anywhere}
+#records span{display:block}input,select{max-width:100%;font:inherit;padding:9px;border:1px solid #b7c8c3;border-radius:6px;background:white;color:inherit}
+#search{flex:1;min-width:160px}#summary{margin-top:14px}#records button{font-size:13px}
+@media(max-width:650px){#records .job{grid-template-columns:1fr auto;gap:6px}#records .job div:first-child{grid-column:1/-1}}
 </style>
 <main>
-<header><div><small>Atlas &nbsp; / &nbsp; System 01 &nbsp; / &nbsp; V4.2</small><h1>Verification benchmark</h1></div>
-<a href="/diagnostics.json" download="Atlas-V42-diagnostics.json">Export diagnostics ↓</a></header>
+<header><div><small>Atlas &nbsp; / &nbsp; System 01 &nbsp; / &nbsp; V4.2.1</small><h1>Verification benchmark</h1></div>
+<a href="/diagnostics.json" download="Atlas-V421-diagnostics.json">Export diagnostics ↓</a></header>
 <p>Frozen pilot · 1,000 entities · Local results only · No publication</p><p id="error" role="alert"></p>
 <div class="stats">
 <article><label>Checks saved</label><strong id="checked">—</strong>Domain pairs</article>
 <article><label>Selected</label><strong id="verified">—</strong>Including V4 evidence</article>
-<article><label>V4.2 verified</label><strong id="fresh">—</strong>Unique selections</article>
-<article><label>With errors</label><strong id="failed">—</strong>Companies affected</article>
+<article><label>Verified</label><strong id="fresh">—</strong>Current strong proof</article>
+<article><label>Failed checks</label><strong id="failed">—</strong><span id="affected"></span></article>
 </div>
 <section id="run"><div class="row"><div><b id="stage">Loading…</b><div id="note" role="status"></div></div><button id="pause" disabled>Pause after check</button></div><progress id="progress" max="1" value="0"></progress></section>
+<section id="inspect">
+<div class="row"><h2>Review and recheck</h2><small id="attempts"></small></div>
+<p id="breakdown"></p>
+<p id="summary"></p>
+<div class="row"><input id="search" type="search" aria-label="Filter by company, domain or reason" placeholder="Search company, domain or reason">
+<select id="filter" aria-label="Filter checks"><option value="">All results</option><option value="conflict">Conflicts</option><option value="unproven">Unproven</option><option value="error">Failed checks</option><option value="verified">Verified</option></select></div>
+<div id="records"></div>
+<p>Recheck live contacts one domain pair. Earlier attempts stay in the export. Access restrictions remain in force.</p>
+</section>
 <div class="grid"><section><h2>Live checks</h2><p>Each start contacts public sites for one batch. Resume skips saved pairs. P0–P3 run in order.</p><div id="jobs"></div></section>
 <aside><section><h2>Evidence confidence</h2><div id="confidence"></div><p>Retained means prior proof only. A lead still needs verification.</p></section>
 <section><h2>Source contribution</h2><p>Verified pairs / completed checks</p><div id="sources"></div></section></aside></div>

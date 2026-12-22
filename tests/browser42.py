@@ -25,7 +25,17 @@ SCRIPT = b"""
    await control('/start/P0');
    await wait(1200);await refresh();
    check(buttons.P0.btn.textContent==='Done','done');
-   check((await (await fetch('/diagnostics.json')).json()).checked===2,'export');
+   check(byId('failed').textContent==='1','failed domain count');
+   check(byId('breakdown').textContent.startsWith('1 of 2'),'unresolved count');
+   byId('search').value='t0-0';byId('search').dispatchEvent(new Event('input'));
+   const retry=document.querySelectorAll('#records button');
+   check(retry.length===1 && !retry[0].disabled,'select one');
+   check(document.documentElement.scrollWidth<=innerWidth+2,'results overflow');
+   retry[0].click();
+   await wait(1400);await refresh();
+   const report=await (await fetch('/diagnostics.json')).json();
+   check(report.checked===2 && report.attempts===3 && report.batches.P1.done===0,'selective retry');
+   check(report.entities[0].ranked[0].history.length===1,'history');
    await fetch('/PASS-'+innerWidth);
  }catch(e){await fetch('/FAIL-'+encodeURIComponent(e.message))}
 })();
@@ -35,6 +45,8 @@ SCRIPT = b"""
 class Mock(Fake):
     def verify(self,row,domain):
         time.sleep(.8)
+        if row['lei']=='0':
+            return dict(verdict='error',category='timeout',reason='timed out')
         return super().verify(row,domain)
 
 

@@ -1,6 +1,7 @@
 """WO-003. Resolve a fixed pilot without opening the production database for writing."""
 import hashlib
 import json
+import os
 import sqlite3
 import threading
 import time
@@ -71,6 +72,7 @@ class Plan:
         self.veto = set(veto)
         self.jobs = {k:[] for k in BATCHES}
         self.results = {}
+        self.decisions = {}
         self.sources = {}
         self.redirects = defaultdict(list)
         self.seen = set()
@@ -113,12 +115,17 @@ class Plan:
             target = host(url)
             if not target or target == origin:
                 continue
-            self.redirects[lei].append(dict(origin=origin,url=clean(url),domain=target))
+            link = dict(origin=origin,url=clean(url),domain=target)
+            if link not in self.redirects[lei]:
+                self.redirects[lei].append(link)
             if follow:
                 self.add('Redirects',lei,target,'redirect')
 
     def accept(self, batch, pair, result):
         self.results[pair] = result
+        # A failed request cannot undo a prior positive match or a legal conflict.
+        if result['verdict'] in ('verified','conflict'):
+            self.decisions[pair] = result['verdict']
         self.observe(*pair, result.get('redirects',[]), follow=batch!='Redirects')
 
     def resolve(self, lei):
@@ -134,11 +141,11 @@ class Plan:
             o.update(previous=previous, current=check, source=self.sources.get(pair))
             if pair in self.veto:
                 confidence = 'veto'
-            elif check and check['verdict']=='conflict':
+            elif self.decisions.get(pair)=='conflict':
                 confidence = 'conflict'
             elif check and check['verdict']=='verified':
                 confidence = 'verified'
-            elif previous and previous['verdict']=='verified':
+            elif self.decisions.get(pair)=='verified' or (previous and previous['verdict']=='verified'):
                 confidence = 'retained'
             elif check:
                 confidence = check['verdict']
@@ -157,6 +164,36 @@ class Plan:
                     prior_status=graph['status'],redirects=self.redirects[lei],ranked=ranked)
 
 
+def failure(result):
+    """Interpret old reports without rewriting the originating evidence."""
+    if result['verdict'] != 'error':
+        return '', ''
+    category = result.get('category', 'other')
+    trace = result.get('trace') or [{}]
+    if category == 'other':
+        category = v4.classify(result.get('reason',''))
+    if category == 'robots_redirect':
+        if result.get('redirects'):
+            category = 'robots_external_redirect'
+        elif 'outside' in result.get('reason',''):
+            category = 'robots_invalid_redirect'
+    stage = 'robots' if category.startswith('robots_') else trace[-1].get('stage', 'unknown')
+    return category, stage
+
+
+def backup_checkpoint(db, folder):
+    target = folder/'before-421.sqlite'
+    if target.exists():
+        return
+    temp = folder/'before-421.tmp'
+    temp.unlink(missing_ok=True)
+    with closing(sqlite3.connect(temp)) as copy:
+        db.backup(copy)
+        if copy.execute('pragma integrity_check').fetchall() != [('ok',)]:
+            raise ValueError('Checkpoint backup failed integrity check')
+    os.replace(temp, target)
+
+
 class Runner:
     """Single worker. Commit a complete domain result before exposing it to readers."""
     def __init__(self, plan, folder, verifier):
@@ -169,21 +206,54 @@ class Runner:
         self.note = 'Ready'
         self.thread = None
         self.elapsed = defaultdict(float)
+        self.batch_of = {}
+        self.history = defaultdict(list)
+        self.tokens = {}
+        self.retrying = False
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute('create table if not exists config (id integer primary key, fingerprint text)')
             db.execute('insert or ignore into config values (1,?)',(plan.key,))
             if db.execute('select fingerprint from config where id=1').fetchone()[0]!=plan.key:
                 raise ValueError('Inputs or vetoes changed. Archive output/v42 before starting a fresh run.')
             db.execute('create table if not exists checks (batch,lei,domain,result,primary key(lei,domain))')
-            for batch,lei,domain,payload in db.execute('select * from checks order by rowid'):
-                pair = (lei,domain)
-                if pair not in plan.jobs[batch]:
-                    raise ValueError('Unexpected saved pair')
-                self.record(batch,pair,json.loads(payload))
+            # Keep V4.2 rows intact. Subsequent checks and retries share one ordered log,
+            # including checks of destinations discovered by a retry.
+            db.commit()
+            if db.execute('select 1 from checks limit 1').fetchone():
+                backup_checkpoint(db,folder)
+            db.execute('create table if not exists attempts421 (batch,lei,domain,result)')
+            for table in ('checks','attempts421'):
+                for batch,lei,domain,payload in db.execute('select * from '+table+' order by rowid'):
+                    pair = (lei,domain)
+                    if pair not in plan.jobs[batch]:
+                        raise ValueError('Unexpected saved pair')
+                    self.record(batch,pair,json.loads(payload))
 
     def record(self,batch,pair,result):
+        prior = self.plan.results.get(pair)
+        history = self.history[pair]
+        if prior:
+            history.append(prior)
+            self.elapsed[batch] -= prior['seconds']
         self.plan.accept(batch,pair,result)
+        self.batch_of[pair] = batch
+        self.tokens[pair] = digest([self.plan.key,pair,len(history),result['stamp']])
         self.elapsed[batch] += result['seconds']
+
+    def eligible(self,pair):
+        result = self.plan.results[pair]
+        return (pair not in self.plan.veto and
+                failure(result)[0] not in {'robots_denied','forbidden','unauthorized',
+                    'rate_limit','cooldown','crawl_delay','non_public_address'})
+
+    def retry(self,token):
+        with self.guard:
+            if self.active:
+                raise ValueError('Another check is active')
+            pair = next((p for p,t in self.tokens.items() if token==t),None)
+            if not pair or not self.eligible(pair):
+                raise ValueError('This selection is stale or ineligible')
+            self.launch(self.batch_of[pair],[pair],True)
 
     def start(self,batch):
         with self.guard:
@@ -195,10 +265,14 @@ class Runner:
             pending = [p for p in self.plan.jobs[batch] if p not in self.plan.results]
             if not pending:
                 raise ValueError('No pending checks')
-            self.active, self.note = batch, 'Running'
-            self.stop.clear()
-            self.thread = threading.Thread(target=self.worker,args=(batch,pending))
-            self.thread.start()
+            self.launch(batch,pending,False)
+
+    def launch(self,batch,pending,retry):
+        self.retrying = retry
+        self.active, self.note = batch, 'Rechecking one pair' if retry else 'Running'
+        self.stop.clear()
+        self.thread = threading.Thread(target=self.worker,args=(batch,pending))
+        self.thread.start()
 
     def worker(self,batch,pending):
         try:
@@ -210,17 +284,19 @@ class Runner:
                     self.current = domain
                     start = time.monotonic()
                     result = self.verifier.verify(self.plan.rows[lei],domain)
-                    result.update(seconds=time.monotonic()-start,stamp=now())
+                    result.update(seconds=time.monotonic()-start,stamp=now(),version='4.2.1')
                     with db:
-                        db.execute('insert into checks values(?,?,?,?)',(batch,lei,domain,json.dumps(result)))
+                        db.execute('insert into attempts421 values(?,?,?,?)',(batch,lei,domain,json.dumps(result)))
                     with self.guard:
                         self.record(batch,pair,result)
-            self.note = 'Paused' if self.stop.is_set() else 'Batch complete'
+            self.note = 'Paused' if self.stop.is_set() else (
+                'Recheck saved' if self.retrying else 'Batch complete')
         except Exception as exc:
-            self.note = 'Stopped. Resume retries the unfinished pair. '+str(exc)[:180]
+            self.note = 'Stopped. No automatic retry. '+str(exc)[:180]
         finally:
             with self.guard:
                 self.active = self.current = ''
+                self.retrying = False
 
     def status(self,full=False):
         with self.guard:
@@ -236,12 +312,31 @@ class Runner:
             for pair,result in plan.results.items():
                 sources[plan.sources[pair]][result['verdict']] += 1
             failed = {lei for (lei,_),x in plan.results.items() if x['verdict']=='error'}
-            summary = dict(active=self.active,current=self.current,note=self.note,batches=batches,
+            records = []
+            for pair,result in plan.results.items():
+                lei,domain = pair
+                category,stage = failure(result)
+                records.append(dict(name=plan.rows[lei]['name'],lei=lei,domain=domain,
+                    batch=self.batch_of[pair],verdict=result['verdict'],category=category,
+                    stage=stage,detail=result.get('basis') or result.get('reason',''),
+                    attempts=1+len(self.history[pair]),version=result.get('version','4.2'),
+                    token=self.tokens[pair] if self.eligible(pair) else None))
+            checked_leis = {lei for lei,_ in plan.results}
+            summary = dict(version='4.2.1',records=records,retrying=self.retrying,
+                failures=Counter(r['category'] for r in records if r['category']),
+                failure_stages=Counter(r['stage'] for r in records if r['stage']),
+                checked_companies=len(checked_leis),
+                unresolved_checked=sum(e['lei'] in checked_leis and not e['selected'] for e in entities),
+                attempts=sum(r['attempts'] for r in records),
+                active=self.active,current=self.current,note=self.note,batches=batches,
                 confidence=states, sources=sources, failed_companies=len(failed),
                 verified=states['verified']+states['retained'], checked=len(plan.results),
                 sample=len(entities),promoted=0,digest=v4.DIGEST, fingerprint=plan.key,
                 baseline=dict(v3=32,v4=60,v41_options=579,v41_single=148),
                 verdicts=Counter(x['verdict'] for x in plan.results.values()))
             if full:
+                for entity in entities:
+                    for option in entity['ranked']:
+                        option['history'] = list(self.history.get((entity['lei'],option['domain']),()))
                 summary.update(entities=entities, live=list(plan.live.values()), exported=now())
             return summary

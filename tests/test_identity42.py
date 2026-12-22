@@ -79,3 +79,60 @@ class Identity(unittest.TestCase):
         self.assertEqual(second['category'],'robots_denied')
         self.assertEqual([x.args[0].hostname for x in mock.call_args_list],
                          ['demo.example','other.example'])
+
+    def test_hamburg_registry_labels_and_standalone_ag(self):
+        row = dict(ROW, name='Be1Eye GmbH', court='Amtsgericht Hamburg', reg_no='HRB 133323',
+                   street='Am Neumarkt 30', postcode='22041', city='Hamburg')
+        for label in ('Registergericht: AG Hamburg', 'Registergericht Amtsgericht Hamburg',
+                      'Amtsgericht Hamburg', 'AG Hamburg', 'Registergericht: Hamburg'):
+            result = assess(row, 'Be1Eye GmbH '+label+' HRB 133323')
+            self.assertEqual(result['basis'], 'legal name + registration + court', label)
+            self.assertEqual(result['conflicts'], [])
+        for label in ('Registergericht: AG Kiel', 'AG Kiel', 'Amtsgericht Kiel'):
+            result = assess(row, 'Be1Eye GmbH Am Neumarkt 30 22041 Hamburg '+label+' HRB 133323')
+            self.assertIn('different court',result['conflicts'])
+            self.assertFalse(result['basis'])
+        self.assertFalse(assess(dict(row,name='Demo AG'), 'Demo AG Hamburg HRB 133323')['basis'])
+
+    def test_freiburg_address_and_labelled_registration(self):
+        row = dict(ROW, name='Unmüssig Timber GmbH', court='Amtsgericht Freiburg', reg_no='HRB 1219',
+                   street='Bertoldstr. 44', postcode='79098', city='Freiburg im Breisgau')
+        address = 'Bertoldstraße 44 D-79098 Freiburg'
+        registry = 'Registry court: AG Freiburg Registration number: 1219'
+        for street in ('Bertoldstr. 44','Bertoldstraße 44','Bertoldstrasse 44'):
+            result = assess(row, row['name']+' '+street+' D-79098 Freiburg '+registry)
+            self.assertIn('full address',result['matches'])
+            self.assertIn('registration',result['matches'])
+            self.assertTrue(result['basis'])
+        for text in (registry, address+' phone 1219', address+' registration number 1219',
+                     '79098 Freiburg '+registry):
+            self.assertNotIn('registration',assess(row,row['name']+' '+text)['matches'])
+        for bad in [registry.replace('1219','1218'), registry+' HRB 123',
+                    registry.replace('AG Freiburg','AG Bremen')]:
+            result = assess(row,row['name']+' '+address+' '+bad)
+            self.assertTrue(result['conflicts'])
+            self.assertFalse(result['basis'])
+        for bad in ('Bertoldstraße 45 D-79098 Freiburg', 'Bertoldstraße 44 79099 Freiburg',
+                    'Bertoldstraße 44 79098 Kiel'):
+            result = assess(row,row['name']+' '+bad+' '+registry)
+            self.assertTrue(result['conflicts'])
+            self.assertFalse(result['basis'])
+
+    def test_legal_note_link_and_label(self):
+        row = dict(ROW,name='Kaleidoscube GmbH', court='Amtsgericht Stuttgart', reg_no='HRB 772864')
+        for link in ('<a href="/legalnote">Info</a>','<a href="/info">Legal Note</a>'):
+            result = self.probe(ABSENT,(200,'',link.encode()),
+                                (200,'',b'Kaleidoscube GmbH Amtsgericht Stuttgart HRB 772864'),row=row)
+            self.assertEqual(result['verdict'],'verified')
+            self.assertEqual(result['trace'][-1]['stage'],'imprint')
+
+    def test_same_address_different_form_and_unrelated_surname(self):
+        row = dict(ROW,name='Merkel-Czeschner GbR',reg_no='',court='',street='Oberwaldstr. 4',
+                   postcode='76474',city='Au am Rhein')
+        result = assess(row,'Merkel-Czeschner GmbH Oberwaldstraße 4 76474 Au am Rhein')
+        self.assertIn('different legal form',result['conflicts'])
+        self.assertFalse(result['basis'])
+        row = dict(ROW,name='Kimmig GmbH',street='Breitstr. 1',postcode='77694',city='Kehl',
+                   reg_no='HRB 370499',court='Amtsgericht Freiburg')
+        result = self.probe(ABSENT,HOME,(200,'',b'Kimmig Skilehrer Schweiz'),row=row)
+        self.assertEqual(result['verdict'],'unproven')

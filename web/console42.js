@@ -15,6 +15,25 @@ async function control(path){
   }catch(e){byId('error').textContent=e.message;}
 }
 byId('pause').onclick=()=>control('/pause');
+let last='',records=[],busy=false;
+function renderRecords(){
+  const target=byId('records'),filter=byId('filter').value,search=byId('search').value.trim().toLowerCase();
+  target.textContent='';
+  for(const r of records){
+    if(filter&&filter!==r.verdict)continue;
+    if(![r.name,r.domain,r.lei,r.detail,r.category,r.stage,r.batch].join(' ').toLowerCase().includes(search))continue;
+    const row=child(target,'div','','job'),who=child(row,'div',r.name);
+    child(who,'span',r.domain+' · '+r.batch+' · '+r.attempts+' attempt'+(r.attempts===1?'':'s'));
+    const outcome=child(row,'div',r.verdict+' · v'+r.version);
+    child(outcome,'span',r.category?r.stage+' / '+r.category.replace(/_/g,' '):r.detail);
+    const btn=child(row,'button',r.token?'Recheck live':'Restricted');
+    btn.disabled=busy||!r.token;
+    btn.onclick=()=>{btn.disabled=true;last='';control('/retry/'+r.token);};
+  }
+  if(!target.children.length)child(target,'p',records.length?'No matching checks.':'No saved checks yet.');
+}
+byId('filter').onchange=renderRecords;
+byId('search').oninput=renderRecords;
 const buttons={};
 let seq=0;
 async function refresh(){
@@ -23,12 +42,19 @@ async function refresh(){
     const resp=await fetch('/status');if(!resp.ok)throw Error('Status unavailable');
     const s=await resp.json(); if(id!==seq)return;
     byId('error').textContent='';
-    for(const [k,v] of Object.entries({checked:s.checked,verified:s.verified,fresh:s.confidence.verified||0,failed:s.failed_companies}))byId(k).textContent=v;
+    for(const [k,v] of Object.entries({checked:s.checked,verified:s.verified,fresh:s.confidence.verified||0,failed:s.verdicts.error||0}))byId(k).textContent=v;
+    byId('affected').textContent=s.failed_companies+' companies affected';
+    byId('attempts').textContent=s.attempts+' attempts · '+s.checked+' distinct pairs';
+    byId('breakdown').textContent=s.unresolved_checked+' of '+s.checked_companies+' checked companies have no selection. '+(s.confidence.error||0)+' companies have error as their primary status. A failed check can leave other leads.';
+    byId('summary').textContent=Object.entries(s.failures).map(([k,n])=>n+' '+k.replace(/_/g,' ')).join(' · ');
+    const signature=JSON.stringify([s.active,s.records]);
+    if(signature!==last){last=signature;records=s.records;busy=!!s.active;renderRecords();}
     const active=s.batches[s.active], total=Object.values(s.batches).reduce((a,b)=>a+b.total,0);
     byId('stage').textContent=active?s.active+' · '+active.done+' / '+active.total+' · '+(active.eta===null?'Estimating time':Math.ceil(active.eta/60)+' min remaining'):s.checked+' / '+total+' planned pairs';
+    if(s.retrying){byId('stage').textContent='Checking one saved pair';byId('progress').removeAttribute('value');}
     byId('note').textContent=[s.note,s.current].filter(Boolean).join(' · ');
     byId('pause').disabled=!active;
-    byId('progress').value=active?active.done/active.total:s.checked/Math.max(1,total);
+    if(!s.retrying)byId('progress').value=active?active.done/active.total:s.checked/Math.max(1,total);
     let blocked=false;
     for(const [key,b] of Object.entries(s.batches)){
       if(!buttons[key]){
@@ -55,7 +81,7 @@ async function refresh(){
     line(cmp,'V3 · pilot',s.baseline.v3+' verified');
     line(cmp,'V4 · recovery',s.baseline.v4+' verified');
     line(cmp,'V4.1 · graph',s.baseline.v41_options+' options or conflicts · '+s.baseline.v41_single+' single');
-    line(cmp,'V4.2 · integrated',s.verified+' selected · '+(s.confidence.retained||0)+' retained');
+    line(cmp,'V4.2.1 · integrated',s.verified+' selected · '+(s.confidence.retained||0)+' retained');
   }catch(e){byId('error').textContent='Connection lost. Check the local server.';}
 }
 refresh();setInterval(refresh,2000);

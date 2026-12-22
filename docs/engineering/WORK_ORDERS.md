@@ -25,6 +25,14 @@ Owner approves scope with the technical lead. Atlas Engineer implements. The lea
 - Integrate historical evidence, stage 415 companies by name and acronym strength, apply legal identity and veto rules, isolate redirect checks and provide a private progress console with resumable work and diagnostics.
 - The lead must review P0 proof and contradictions, then qualify broader batches and the independent redirect and recheck results. Preserve conflicting evidence. Do not release on candidate volume alone.
 
+## ATLAS-WO-004 · V4.2.1 corrections
+
+**Implemented for review. P1 held.** Assigned on 22 December 2026 against cedc39c. P0 completed 36 checks with two verified, one conflict, 15 unproven and 18 failed. See the [audit and rollback guide](V421_AUDIT.md).
+
+- P0 covers court abbreviations, German street normalization, contextual register numbers and positive and negative regression cases.
+- P1 engineering covers legal-note links, network diagnostics, single-pair retries and separate pair and company metrics. Shipping these features does not start the P1 candidate batch.
+- The lead should compare the five targeted live rechecks with their original evidence before advancing. Preserve all earlier attempts.
+
 ## Future order template
 
 Copy into a new entry. Give it a unique ID, date, assigned engineer, base SHA, objective, exclusions, protected data, acceptance measurements, dependencies, test commands, rollback, PR and current status. At handoff record what changed, what remains, who acts next and any release decision. Preserve earlier outcomes and append corrections with dates.

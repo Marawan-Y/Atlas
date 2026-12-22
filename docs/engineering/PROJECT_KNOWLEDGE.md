@@ -28,3 +28,7 @@ Read [V3 audit](../V3-AUDIT.md), [V3 test history](../V3-RESULTS.md), [engineeri
 ## V4.2 handoff
 
 The December V4 live pilot reached 60 verified, 23 unproven and 61 errors on 144 pairs. V4.1 generated 415 new positive leads. Its independent ranking displaced 15 prior proofs. Use [the V4.2 console](V42_AUDIT.md) for the combined decision. resolution42.py owns replay and checkpoints, identity42.py owns policy-aware identity checks and benchmark42.py serves the private console. Release is pending a live operator run and review.
+
+## V4.2.1 handoff
+
+The operator completed P0 and retained the 60 earlier matches plus two new ones. The old 18 failed checks and 16 primary errors have different denominators. Read the [targeted review guide](V421_AUDIT.md) before P1. Legacy rows remain immutable. Replay the ordered attempts421 log after checks to recover the current state.
