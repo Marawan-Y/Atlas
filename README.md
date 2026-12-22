@@ -4,9 +4,9 @@ Explore a fixed 8 December 2026 German legal-entity snapshot and enrich active e
 
 **Start here** — Open Atlas-Demo.html for an offline preview, then Atlas-Walkthrough.html for the Arabic design and business review. The dashboard itself is in English. Complete data access requires the app.
 
-## V4.2.1 verification console
+## V4.2.2 verification console
 
-With the original test worktree and pilot files, run `python benchmark42.py`. Review the [batch order, evidence rules, tests and rollback](docs/engineering/V42_AUDIT.md). The console opens idle. If P0 is complete, follow the [selective recheck guide](docs/engineering/V421_AUDIT.md) before P1. It uses a separate checkpoint and never publishes to the registry.
+With the original test worktree and pilot files, run `python benchmark42.py`. Review the [batch order, evidence rules, tests and rollback](docs/engineering/V42_AUDIT.md). The console opens idle. For the completed P2 pilot, follow the [offline upgrade and review guide](docs/engineering/V422_AUDIT.md). Keep live batches paused. It uses a separate checkpoint and never publishes to the registry.
 
 ## Engineering handoff and V4 review
 

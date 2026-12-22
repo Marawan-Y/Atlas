@@ -34,6 +34,9 @@ SCRIPT = b"""
    retry[0].click();
    await wait(1400);await refresh();
    const report=await (await fetch('/diagnostics.json')).json();
+   check(report.version==='4.2.2' && byId('sources').textContent.includes('50%'),'method yield');
+   byId('search').value='';byId('filter').value='transient';renderRecords();
+   check(byId('records').querySelectorAll('button').length===1,'transient filter');
    check(report.checked===2 && report.attempts===3 && report.batches.P1.done===0,'selective retry');
    check(report.entities[0].ranked[0].history.length===1,'history');
    await fetch('/PASS-'+innerWidth);

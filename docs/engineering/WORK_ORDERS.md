@@ -36,3 +36,12 @@ Owner approves scope with the technical lead. Atlas Engineer implements. The lea
 ## Future order template
 
 Copy into a new entry. Give it a unique ID, date, assigned engineer, base SHA, objective, exclusions, protected data, acceptance measurements, dependencies, test commands, rollback, PR and current status. At handoff record what changed, what remains, who acts next and any release decision. Preserve earlier outcomes and append corrections with dates.
+
+## ATLAS-WO-005 · V4.2.2 evidence reconciliation and discovery quality
+
+22 December 2026 · Atlas Engineer and technical lead · base e5031a5 · draft PR 3. Implemented for review. Supersedes the prior P1 hold after completion through P2. All further live work remains paused.
+
+- Reconcile court and registration variants. Collect linked evidence after address discrepancies. Require human review for mismatched addresses with strong identity evidence.
+- Rank acronym candidates separately from proof. Identify possible parking and unrelated operators, retain independently proven alternatives and distinguish ambiguity from conflicting evidence.
+- Preserve the original input, operator vetoes, attempts and 74 selections. Maintain access restrictions, selective retry and source yield metrics. No production writes, release or change to the frozen graph.
+- See the [audit, commands and rollback](V422_AUDIT.md). The lead reviews selective evidence before authorizing further batches.

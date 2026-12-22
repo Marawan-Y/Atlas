@@ -20,12 +20,15 @@ function renderRecords(){
   const target=byId('records'),filter=byId('filter').value,search=byId('search').value.trim().toLowerCase();
   target.textContent='';
   for(const r of records){
-    if(filter&&filter!==r.verdict)continue;
-    if(![r.name,r.domain,r.lei,r.detail,r.category,r.stage,r.batch].join(' ').toLowerCase().includes(search))continue;
+    if(filter==='transient'?r.recovery!=='transient':filter&&filter!==r.verdict)continue;
+    if(![r.name,r.domain,r.lei,r.detail,r.category,r.stage,r.batch,r.issue,r.classification,r.recovery].join(' ').toLowerCase().includes(search))continue;
     const row=child(target,'div','','job'),who=child(row,'div',r.name);
     child(who,'span',r.domain+' · '+r.batch+' · '+r.attempts+' attempt'+(r.attempts===1?'':'s'));
     const outcome=child(row,'div',r.verdict+' · v'+r.version);
     child(outcome,'span',r.category?r.stage+' / '+r.category.replace(/_/g,' '):r.detail);
+    const notes=[r.issue,r.recovery,r.category?'':r.classification];
+    if(r.priority)notes.push('Priority '+r.priority.points+' · '+Object.keys(r.priority.signals).join(', '));
+    if(notes.some(Boolean))child(outcome,'span',notes.filter(Boolean).join(' · '));
     const btn=child(row,'button',r.token?'Recheck live':'Restricted');
     btn.disabled=busy||!r.token;
     btn.onclick=()=>{btn.disabled=true;last='';control('/retry/'+r.token);};
@@ -68,20 +71,21 @@ async function refresh(){
       btn.textContent=b.done===b.total?'Done':key===s.active?'Running':b.done?'Resume':'Start live';
       if(key.startsWith('P')&&b.done<b.total)blocked=true;
     }
+    byId('issues').textContent=Object.entries(s.issues).map(([k,n])=>n+' '+k).join(' · ');
     const bar=byId('confidence');bar.textContent='';
-    for(const key of ['verified','retained','lead','conflict','unproven','error','veto','missing']){
+    for(const key of ['verified','retained','lead','review','conflict','unproven','error','veto','missing']){
       const n=s.confidence[key]||0,row=child(bar,'div','','bar');child(row,'div',key);
       const m=child(row,'meter');m.max=s.sample;m.value=n;child(row,'span',n);
     }
     const sources=byId('sources');sources.textContent='';
     for(const k of ['stem','acronym','redirect','V4']){
-      const v=s.sources[k]||{};line(sources,k,(v.verified||0)+' / '+Object.values(v).reduce((a,b)=>a+b,0));
+      const v=s.yields[k];line(sources,k,v?v.verified+' / '+v.checked+' · '+v.percent+'%':'No checks');
     }
     const cmp=byId('compare');cmp.textContent='';
     line(cmp,'V3 · pilot',s.baseline.v3+' verified');
     line(cmp,'V4 · recovery',s.baseline.v4+' verified');
     line(cmp,'V4.1 · graph',s.baseline.v41_options+' options or conflicts · '+s.baseline.v41_single+' single');
-    line(cmp,'V4.2.1 · integrated',s.verified+' selected · '+(s.confidence.retained||0)+' retained');
+    line(cmp,'V4.2.2 · integrated',s.verified+' selected · '+(s.confidence.retained||0)+' retained');
   }catch(e){byId('error').textContent='Connection lost. Check the local server.';}
 }
 refresh();setInterval(refresh,2000);

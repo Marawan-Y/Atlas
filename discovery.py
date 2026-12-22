@@ -72,7 +72,7 @@ def supplement(rows, root):
                 if row is not None:
                     if row['name'] != data['legal_name']:
                         raise ValueError('Snapshot name mismatch')
-                    row.update(court=data['register_court'], street=data['reg_street'],
+                    row.update(industry=data.get('industry_text',''), court=data['register_court'], street=data['reg_street'],
                                reg_no=data['register_type']+' '+data['register_number'],
                                parent=data['direct_parent_name'] or data['ultimate_parent_name'])
     if wanted:

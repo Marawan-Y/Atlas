@@ -25,8 +25,8 @@ meter{width:45%;height:16px;accent-color:#087564}.bar{margin:9px 0;display:grid;
 @media(max-width:650px){#records .job{grid-template-columns:1fr auto;gap:6px}#records .job div:first-child{grid-column:1/-1}}
 </style>
 <main>
-<header><div><small>Atlas &nbsp; / &nbsp; System 01 &nbsp; / &nbsp; V4.2.1</small><h1>Verification benchmark</h1></div>
-<a href="/diagnostics.json" download="Atlas-V421-diagnostics.json">Export diagnostics ↓</a></header>
+<header><div><small>Atlas &nbsp; / &nbsp; System 01 &nbsp; / &nbsp; V4.2.2</small><h1>Verification benchmark</h1></div>
+<a href="/diagnostics.json" download="Atlas-V422-diagnostics.json">Export diagnostics ↓</a></header>
 <p>Frozen pilot · 1,000 entities · Local results only · No publication</p><p id="error" role="alert"></p>
 <div class="stats">
 <article><label>Checks saved</label><strong id="checked">—</strong>Domain pairs</article>
@@ -40,12 +40,12 @@ meter{width:45%;height:16px;accent-color:#087564}.bar{margin:9px 0;display:grid;
 <p id="breakdown"></p>
 <p id="summary"></p>
 <div class="row"><input id="search" type="search" aria-label="Filter by company, domain or reason" placeholder="Search company, domain or reason">
-<select id="filter" aria-label="Filter checks"><option value="">All results</option><option value="conflict">Conflicts</option><option value="unproven">Unproven</option><option value="error">Failed checks</option><option value="verified">Verified</option></select></div>
+<select id="filter" aria-label="Filter checks"><option value="">All results</option><option value="review">Address review</option><option value="transient">Transient failures</option><option value="conflict">Conflicts</option><option value="unproven">Unproven</option><option value="error">Failed checks</option><option value="verified">Verified</option></select></div>
 <div id="records"></div>
 <p>Recheck live contacts one domain pair. Earlier attempts stay in the export. Access restrictions remain in force.</p>
 </section>
 <div class="grid"><section><h2>Live checks</h2><p>Each start contacts public sites for one batch. Resume skips saved pairs. P0–P3 run in order.</p><div id="jobs"></div></section>
-<aside><section><h2>Evidence confidence</h2><div id="confidence"></div><p>Retained means prior proof only. A lead still needs verification.</p></section>
-<section><h2>Source contribution</h2><p>Verified pairs / completed checks</p><div id="sources"></div></section></aside></div>
+<aside><section><h2>Evidence confidence</h2><p id="issues"></p><div id="confidence"></div><p>Retained means prior proof only. A lead still needs verification.</p></section>
+<section><h2>Verification yield</h2><p>Verified pairs / completed checks by discovery method</p><div id="sources"></div></section></aside></div>
 <section><h2>Version comparison</h2><div id="compare"></div><p>Graph options measure discovery. Only identity evidence counts toward verified selections. No human precision estimate.</p></section>
 </main><script src="/console42.js"></script></html>

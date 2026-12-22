@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 from contextlib import closing
 from urllib.parse import urlsplit
 
+from quality42 import priority, recovery
 import discovery
 import v4
 from network import clean
@@ -103,6 +104,11 @@ class Plan:
                 self.observe(r['lei'], r['domain'], [t.get('location','') for t in result['trace']])
         self.key = digest([LIVE,GRAPH,sorted(self.veto),self.jobs,'wo003-1'])
 
+        # Do not reorder the frozen job list or change the resume key.
+        uses = Counter(domain for _, domain in self.seen)
+        self.quality = {pair:priority(self.rows[pair[0]],pair[1],uses[pair[1]]>1)
+                        for pair,source in self.sources.items() if source=='acronym'}
+
     def add(self, batch, lei, domain, source):
         pair = (lei,domain)
         if pair not in self.seen and pair not in self.veto:
@@ -124,7 +130,7 @@ class Plan:
     def accept(self, batch, pair, result):
         self.results[pair] = result
         # A failed request cannot undo a prior positive match or a legal conflict.
-        if result['verdict'] in ('verified','conflict'):
+        if result['verdict'] in ('verified','conflict','review'):
             self.decisions[pair] = result['verdict']
         self.observe(*pair, result.get('redirects',[]), follow=batch!='Redirects')
 
@@ -143,6 +149,8 @@ class Plan:
                 confidence = 'veto'
             elif self.decisions.get(pair)=='conflict':
                 confidence = 'conflict'
+            elif self.decisions.get(pair)=='review':
+                confidence = 'review'
             elif check and check['verdict']=='verified':
                 confidence = 'verified'
             elif self.decisions.get(pair)=='verified' or (previous and previous['verdict']=='verified'):
@@ -152,14 +160,31 @@ class Plan:
             else:
                 confidence = 'lead'
             o['confidence'] = confidence
-        order = ['verified','retained','lead','unproven','error','conflict','veto']
-        ranked = sorted(options.values(),key=lambda o:(order.index(o['confidence']),-o['score'],o['domain']))
+            if pair in self.quality:
+                signals = dict(self.quality[pair]['signals'])
+                if check:
+                    signals.update(check.get('context',{}))
+                    if check.get('category') in ('parked','unrelated'):
+                        signals[check['category']] = -15
+                o['priority'] = dict(points=sum(signals.values()), signals=signals)
+        order = ['verified','retained','review','lead','unproven','error','conflict','veto']
+        ranked = sorted(options.values(),key=lambda o:(order.index(o['confidence']),-o['score'],
+            -o.get('priority',{}).get('points',0),o['domain']))
         proven = [o for o in ranked if o['confidence'] in ('retained','verified')]
         state = ranked[0]['confidence'] if ranked else 'missing'
-        if len(proven)>1 or (not proven and (graph['status']=='conflict' or
-                any(o['confidence']=='conflict' for o in ranked))):
-            state = 'conflict'
-        return dict(lei=lei,name=self.rows[lei]['name'],status=state,
+        issue = ''
+        if len(proven)>1:
+            state,issue = 'conflict','multiple proven domains'
+        elif not proven:
+            if any(o['confidence']=='conflict' for o in ranked):
+                state,issue = 'conflict','legal conflict'
+            elif state=='review':
+                issue = 'address review'
+            elif graph['status']=='conflict':
+                # Keep the legacy status for consumers. Report its actual cause separately.
+                state,issue = 'conflict','discovery ambiguity'
+        return dict(lei=lei,name=self.rows[lei]['name'],status=state,issue=issue,
+                    proven_domains=[o['domain'] for o in proven],
                     selected=proven[0]['domain'] if len(proven)==1 else None,
                     prior_status=graph['status'],redirects=self.redirects[lei],ranked=ranked)
 
@@ -181,11 +206,11 @@ def failure(result):
     return category, stage
 
 
-def backup_checkpoint(db, folder):
-    target = folder/'before-421.sqlite'
+def backup_checkpoint(db, folder, version='421'):
+    target = folder/f'before-{version}.sqlite'
     if target.exists():
         return
-    temp = folder/'before-421.tmp'
+    temp = folder/f'before-{version}.tmp'
     temp.unlink(missing_ok=True)
     with closing(sqlite3.connect(temp)) as copy:
         db.backup(copy)
@@ -222,6 +247,9 @@ class Runner:
             if db.execute('select 1 from checks limit 1').fetchone():
                 backup_checkpoint(db,folder)
             db.execute('create table if not exists attempts421 (batch,lei,domain,result)')
+            if (db.execute('select 1 from checks limit 1').fetchone() or
+                    db.execute('select 1 from attempts421 limit 1').fetchone()):
+                backup_checkpoint(db,folder,'422')
             for table in ('checks','attempts421'):
                 for batch,lei,domain,payload in db.execute('select * from '+table+' order by rowid'):
                     pair = (lei,domain)
@@ -263,6 +291,8 @@ class Runner:
                                               for p in self.plan.jobs[b]):
                 raise ValueError('Complete earlier priority batches first')
             pending = [p for p in self.plan.jobs[batch] if p not in self.plan.results]
+            if batch in ('P2','P3','Aliases'):
+                pending.sort(key=lambda pair:-self.plan.quality[pair]['points'])
             if not pending:
                 raise ValueError('No pending checks')
             self.launch(batch,pending,False)
@@ -284,7 +314,7 @@ class Runner:
                     self.current = domain
                     start = time.monotonic()
                     result = self.verifier.verify(self.plan.rows[lei],domain)
-                    result.update(seconds=time.monotonic()-start,stamp=now(),version='4.2.1')
+                    result.update(seconds=time.monotonic()-start,stamp=now(),version='4.2.2')
                     with db:
                         db.execute('insert into attempts421 values(?,?,?,?)',(batch,lei,domain,json.dumps(result)))
                     with self.guard:
@@ -312,17 +342,27 @@ class Runner:
             for pair,result in plan.results.items():
                 sources[plan.sources[pair]][result['verdict']] += 1
             failed = {lei for (lei,_),x in plan.results.items() if x['verdict']=='error'}
+            issues = {e['lei']:e['issue'] for e in entities if e['issue']}
+            priorities = {(e['lei'],o['domain']):o['priority'] for e in entities
+                          for o in e['ranked'] if 'priority' in o}
             records = []
             for pair,result in plan.results.items():
                 lei,domain = pair
                 category,stage = failure(result)
                 records.append(dict(name=plan.rows[lei]['name'],lei=lei,domain=domain,
-                    batch=self.batch_of[pair],verdict=result['verdict'],category=category,
-                    stage=stage,detail=result.get('basis') or result.get('reason',''),
+                    batch=self.batch_of[pair],issue=issues.get(lei,''),
+                    recovery=(recovery(category) if self.eligible(pair) else 'restricted'),
+                    priority=priorities.get(pair),classification=result.get('category',''),
+                    verdict=result['verdict'],category=category,
+                    stage=stage,detail=result.get('reason') or result.get('basis',''),
                     attempts=1+len(self.history[pair]),version=result.get('version','4.2'),
                     token=self.tokens[pair] if self.eligible(pair) else None))
             checked_leis = {lei for lei,_ in plan.results}
-            summary = dict(version='4.2.1',records=records,retrying=self.retrying,
+            summary = dict(version='4.2.2',records=records,retrying=self.retrying,
+                issues=Counter(issues.values()),
+                yields={source:dict(verified=counts['verified'],checked=sum(counts.values()),
+                        percent=round(100*counts['verified']/sum(counts.values()),2))
+                        for source,counts in sources.items()},
                 failures=Counter(r['category'] for r in records if r['category']),
                 failure_stages=Counter(r['stage'] for r in records if r['stage']),
                 checked_companies=len(checked_leis),

@@ -32,3 +32,7 @@ The December V4 live pilot reached 60 verified, 23 unproven and 61 errors on 144
 ## V4.2.1 handoff
 
 The operator completed P0 and retained the 60 earlier matches plus two new ones. The old 18 failed checks and 16 primary errors have different denominators. Read the [targeted review guide](V421_AUDIT.md) before P1. Legacy rows remain immutable. Replay the ordered attempts421 log after checks to recover the current state.
+
+## V4.2.2 handoff · 22 December 2026
+
+P0 through P2 completed under the prior versions. The current checkpoint has 254 pairs, 259 attempts and 74 selections, including 60 retained. The stem method verified 14 of 214 checked pairs. Acronyms verified zero of 40, with 29 failed checks. These numbers measure the original run. V4.2.2 has no live yield measurement. Use [WO-005](V422_AUDIT.md) before further work. Keep P3, redirects, aliases and bulk rechecks paused.
