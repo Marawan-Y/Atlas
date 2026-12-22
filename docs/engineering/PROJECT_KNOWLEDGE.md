@@ -47,3 +47,7 @@ The latest V4.2.2 export has 254 pairs, 268 attempts, 75 selections and no promo
 The six selected redirect checks added two selections. The bounded P3 pilot then checked 50 pairs across 45 entities with zero new verifications, 31 errors, 9 conflicts and 10 unproven. Across all checks, acronym yield is 0/90, stem yield 15/214, redirect yield 2/6. There are 77 selected entities on the 1,000-row cohort (60 retained and 17 verified), 310 checked pairs, 325 attempts and zero promotions. Verified coverage is not reviewed precision. P3 is not representative of the whole graph.
 
 The owner agreed to advance through V4.2.4 (verification defects), V4.3 (multi-source discovery and benchmarking), V4.4 (universe expansion and deduplication), V5 (employer classification and recruitment intelligence), and V6 (continuous opportunity monitoring). Preserve the frozen cohort through the discovery comparison. Do not unlock the other 1,996 P3 candidates or Aliases by default. See [WO-007](V424_AUDIT.md).
+
+## V4.3 handoff · 22 December 2026
+
+The operator confirmed the 4.2.4 checkpoint. Use benchmark43.py and sources43.py for the isolated comparison. The first ten missing entities supplied a small feasibility sample. Five had indexed notices, and two received targeted directory cross-checks. The combined screen retained one candidate and held five pairs. Verified selections remain 77. No live yield, representative precision or real OSM results are available. See [WO-008](V43_AUDIT.md) for reproduction and outstanding evaluation.

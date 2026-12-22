@@ -4,6 +4,10 @@ Explore a fixed 8 December 2026 German legal-entity snapshot and enrich active e
 
 **Start here** — Open Atlas-Demo.html for an offline preview, then Atlas-Walkthrough.html for the Arabic design and business review. The dashboard itself is in English. Complete data access requires the app.
 
+## V4.3 source comparison
+
+Use [the offline V4.3 guide](docs/engineering/V43_AUDIT.md) to compare local OpenStreetMap, legal notice and directory observations on the frozen 1,000 entities. The CLI keeps the 77 selections and the original checkpoint intact. Regional OSM evaluation and independent review remain open.
+
 ## V4.2.4 verification console
 
 With the original test worktree and pilot files, run `python benchmark42.py`. Review the [batch order, evidence rules, tests and rollback](docs/engineering/V42_AUDIT.md). The console opens idle. For the completed P3 pilot, follow the [offline upgrade and review guide](docs/engineering/V424_AUDIT.md). Keep live batches paused. It uses a separate checkpoint and never publishes to the registry.

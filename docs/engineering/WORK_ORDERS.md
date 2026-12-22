@@ -63,3 +63,11 @@ Copy into a new entry. Give it a unique ID, date, assigned engineer, base SHA, o
 - Keep case actions audit-only; positive annotations are not proof, and reject-match decisions block rechecks. Preserve checkpoint fingerprint, results, histories, prior selections, vetoes and network policy. Do not change parser thresholds based on P3 failures alone.
 - Qualify with synthetic fixtures and a disposable replay of the latest operator export (310 pairs, 325 attempts, 77 selections, zero promotions). Keep the draft and production/main unchanged; no further live batches without a separate work order.
 - See [the decision, upgrade and rollback](V424_AUDIT.md). Operator validation remains open.
+
+## ATLAS-WO-008 · V4.3 multi-source comparison
+
+22 December 2026 · Atlas technical lead · base 3779475 · draft PR 3. WO-007 operator checkpoint accepted. Offline benchmark implemented for review. The live evaluation remains open.
+
+- Keep 1,000 entities, the graph, 310 checks and 77 selections fixed. Compare local legal notices, directories and OpenStreetMap. Preserve attribution, alternative domains, vetoes and source overlap. Report review coverage separately from retrieved candidates.
+- The small private feasibility trial produced six pairs for five previously missing entities. One pair passed the combined screen. The project still needs a permitted OSM extract and independent validation before any coverage claim.
+- See [the comparison guide, thresholds and rollback](V43_AUDIT.md). No population acquisition, new live verification batch, main update or production change.
