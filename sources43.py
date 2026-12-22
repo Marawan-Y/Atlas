@@ -49,24 +49,28 @@ def osm_rows(path):
             kind = kinds.get(obj.type_str())
             if kind:
                 yield {'@type':kind,'@id':str(obj.id),**{key:obj.tags.get(key,'') for key in
-                    ('official_name','name','addr:city','addr:postcode','addr:country',
+                    ('official_name','name','operator','addr:city','addr:postcode','addr:country',
                      'website','contact:website')}}
     else:
         yield from table(path, ('@type','@id'), [('official_name','name'),
                          ('addr:city','addr:postcode'),('website','contact:website')])
 
 
-def observations(kind, path):
+def observations(kind, path, *, operators=False):
     if kind == 'osm':
         for item in osm_rows(path):
             if item['@type'] not in ('node','way','relation') or not re.fullmatch('[1-9][0-9]*',item['@id']):
                 raise ValueError('Invalid OSM identifier')
             urls = sorted(set(filter(None,(item.get('website'),item.get('contact:website')))))
             for url in urls or ['']:
-                yield dict(name=item.get('official_name') or item.get('name'),
+                lead = dict(name=item.get('official_name') or item.get('name'),
                            city=item.get('addr:city'),postcode=item.get('addr:postcode'),
                            country=item.get('addr:country'),website=url,
                            source='https://www.openstreetmap.org/'+item['@type']+'/'+item['@id'])
+                yield lead
+                operator = item.get('operator')
+                if operators and operator and norm(operator) != norm(lead['name']):
+                    yield dict(lead, name=operator, operator_only=True)
     elif kind == 'notice':
         for item in table(path, ('url','name'), [('reg_no','street','city','postcode')]):
             yield dict(item, website=item['url'], source=item['url'])
@@ -142,6 +146,8 @@ class Index:
             if key:
                 match.append('lei')
             reasons = []
+            if kind=='osm' and item.get('operator_only'):
+                reasons.append('OSM operator only')
             if not key and kind!='notice' and not {'city','postcode'}.intersection(match):
                 reasons.append('unconfirmed locality')
             if len(targets)!=1:

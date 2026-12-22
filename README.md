@@ -4,9 +4,13 @@ Explore a fixed 8 December 2026 German legal-entity snapshot and enrich active e
 
 **Start here** — Open Atlas-Demo.html for an offline preview, then Atlas-Walkthrough.html for the Arabic design and business review. The dashboard itself is in English. Complete data access requires the app.
 
+## V4.3.1 regional discovery
+
+[Run the regional benchmark](docs/engineering/V431_AUDIT.md) to compare a permitted Overpass extract against the frozen cohort. The default run is offline. Regional acquisition and company checks are separate operations. The two regional trials yielded no eligible OSM pairs. Company checks require a separate live work order.
+
 ## V4.3 source comparison
 
-Use [the offline V4.3 guide](docs/engineering/V43_AUDIT.md) to compare local OpenStreetMap, legal notice and directory observations on the frozen 1,000 entities. The CLI keeps the 77 selections and the original checkpoint intact. Regional OSM evaluation and independent review remain open.
+Use [the offline V4.3 guide](docs/engineering/V43_AUDIT.md) to compare local OpenStreetMap, legal notice and directory observations on the frozen 1,000 entities. The CLI keeps the 77 selections and the original checkpoint intact. Independent review remains open.
 
 ## V4.2.4 verification console
 

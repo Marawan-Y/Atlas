@@ -71,3 +71,11 @@ Copy into a new entry. Give it a unique ID, date, assigned engineer, base SHA, o
 - Keep 1,000 entities, the graph, 310 checks and 77 selections fixed. Compare local legal notices, directories and OpenStreetMap. Preserve attribution, alternative domains, vetoes and source overlap. Report review coverage separately from retrieved candidates.
 - The small private feasibility trial produced six pairs for five previously missing entities. One pair passed the combined screen. The project still needs a permitted OSM extract and independent validation before any coverage claim.
 - See [the comparison guide, thresholds and rollback](V43_AUDIT.md). No population acquisition, new live verification batch, main update or production change.
+
+## ATLAS-WO-009 · V4.3.1 regional acquisition and evidence review
+
+22 December 2026 · Atlas technical lead · base 0d5b97c · draft PR 3. Engineering implemented for review. WO-008 operator replay accepted. Live company evaluation remains closed.
+
+- Add bounded regional Overpass acquisition, cache validation, independent source runs, address and domain review reasons, and a separate preview for legal checks. Preserve the frozen registry, checkpoint, operator vetoes, Aliases and remaining P3 holds.
+- Real Berlin and Bremen extracts yielded no eligible pairs. One operator observation outside the registered region is held. Hamburg acquisition failed. Keep independent review and any further company traffic under separate authorization.
+- See [measurements, controls and rollback](V431_AUDIT.md). No population expansion, merge, production promotion or deployment.

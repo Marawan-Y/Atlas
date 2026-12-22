@@ -47,12 +47,12 @@ def read_checkpoint(plan, path):
         return Runner(plan,folder,None).status(full=True)
 
 
-def import_source(index, kind, path):
+def import_source(index, kind, path, *, operators=False):
     start = time.monotonic()
     evidence, skipped, seen = [], Counter(), set()
     count = 0
     before = path.stat()
-    for count,item in enumerate(observations(kind,path),1):
+    for count,item in enumerate(observations(kind,path,operators=operators),1):
         links,reason = index.link(kind,item)
         if reason:
             skipped[reason]+=1
@@ -170,13 +170,19 @@ def run(args,root=ROOT):
     report = (json.loads(args.diagnostics.read_text(encoding='utf-8-sig')) if args.diagnostics
               else read_checkpoint(plan,root/'output/v42/progress.sqlite'))
     entities = baseline(plan,report)
+    summary,results = screen(args,root,plan,report,entities)
+    args.out.mkdir(parents=True,exist_ok=False)
+    return write(args.out,summary,results)
+
+
+def screen(args,root,plan,report,entities,*,operators=False):
     with closing(sqlite3.connect((root/'state/atlas.db').resolve().as_uri()+'?mode=ro',uri=True)) as db:
         index = Index(plan.rows,db.execute('select lei,name,city,postcode from company'))
     data,meta = {},{}
     for kind in KINDS:
         path = getattr(args,kind)
         if path:
-            data[kind],meta[kind] = import_source(index,kind,path)
+            data[kind],meta[kind] = import_source(index,kind,path,operators=operators)
         else:
             meta[kind] = dict(status='not supplied')
     account(meta,args.effort)
@@ -209,8 +215,10 @@ def run(args,root=ROOT):
                    attribution='© OpenStreetMap contributors, ODbL https://www.openstreetmap.org/copyright'
                                if args.osm else None,
                    requests=0,promoted=0,live_evaluation=False)
-    out = args.out
-    out.mkdir(parents=True,exist_ok=False)
+    return summary,results
+
+
+def write(out,summary,results):
     with (out/'candidates.jsonl').open('x',encoding='utf8') as stream:
         for row in results:
             print(json.dumps(row,ensure_ascii=False),file=stream)
