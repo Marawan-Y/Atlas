@@ -50,7 +50,8 @@ def main():
     args = parser.parse_args()
     folder = ROOT/'output/v42'
     with lock(folder):
-        print('Checking the frozen pilot, registry and graph…',flush=True)
+        if not args.offline:
+            print('Checking the frozen pilot, registry and graph…',flush=True)
         runner = Runner(load(),folder,Verifier(settings()))
         if args.offline:
             print(json.dumps(runner.status(),indent=2))
