@@ -1,4 +1,4 @@
-"""V4.2.2 identity-only checks. One serial Verifier per worker, no database writes."""
+"""V4.2.3 identity-only checks. One serial Verifier per worker, no database writes."""
 import re
 import time
 from urllib.parse import urlsplit
@@ -99,7 +99,9 @@ def registration_fields(row, flat, matches, conflicts):
 
     def court_at(position):
         value = flat[position:].strip()+' '
-        if not value.startswith(court+' '):
+        if court=='frankfurt am main' and re.match(r'frankfurt hr[ab] *\d',value):
+            conflicts.append('ambiguous Frankfurt court')
+        elif not value.startswith(court+' '):
             conflicts.append('different court')
         elif 'court' not in matches:
             matches.append('court')
@@ -115,6 +117,8 @@ def registration_fields(row, flat, matches, conflicts):
             if match[1] == court:
                 if 'court' not in matches:
                     matches.append('court')
+            elif match[1]=='frankfurt' and court=='frankfurt am main':
+                conflicts.append('ambiguous Frankfurt court')
             elif ' ' not in match[1] or match[1] == 'frankfurt oder':
                 conflicts.append('different court')
         if flat[entry.end():].startswith(' ag '):
@@ -155,6 +159,8 @@ def assess(row, text):
         matches.append('LEI')
     address_fields(row, flat, matches, conflicts)
     registration_fields(row, flat, matches, conflicts)
+    if 'legal name' in matches and re.search(r'\b(?:liquidatoren|in liquidation|in abwicklung)\b',flat):
+        matches.append('liquidation notice')
     basis = ''
     if 'legal name' in matches and not conflicts:
         if 'LEI' in matches:
@@ -171,6 +177,18 @@ def assess(row, text):
             r'\b[a-zäöü0-9]+ (?:gmbh|gbr|limited|ltd|llc|inc|sarl)\b', flat):
         category = 'unrelated'
     return dict(matches=matches, conflicts=list(dict.fromkeys(conflicts)), basis=basis, category=category)
+
+
+def conflict_result(result, page):
+    signals = set(page['matches'])
+    reason = ', '.join(page['conflicts'])
+    if (set(page['conflicts']) == {'ambiguous Frankfurt court'}
+            and {'legal name','registration'} <= signals and not page['category']):
+        if 'liquidation notice' in signals:
+            reason += ', liquidation notice'
+        return dict(result,verdict='review',category='ambiguous_court',proof=page['url'],
+                    reason=reason,basis='legal name + registration')
+    return dict(result,verdict='conflict',proof=page['url'],reason=reason)
 
 
 class Verifier(Probe):
@@ -218,8 +236,7 @@ class Verifier(Probe):
             visited = {home.base}
             legal = linked(home, self.hosts, LEGAL, visited)
             if set(evidence[0]['conflicts']) - ADDRESS:
-                return dict(result, verdict='conflict', proof=evidence[0]['url'],
-                            reason=', '.join(evidence[0]['conflicts']))
+                return conflict_result(result,evidence[0])
             if evidence[0]['category'] == 'parked':
                 return dict(result, category='parked', reason='Parked domain', proof=evidence[0]['url'])
             if not legal and not evidence[0]['basis']:
@@ -230,8 +247,7 @@ class Verifier(Probe):
                     middle = dict(assess(row, research.visible(contact)), url=redacted(contact.base))
                     evidence.append(middle)
                     if set(middle['conflicts']) - ADDRESS:
-                        return dict(result, verdict='conflict', proof=middle['url'],
-                                    reason=', '.join(middle['conflicts']))
+                        return conflict_result(result,middle)
                     if middle['category'] == 'parked':
                         return dict(result, category='parked', reason='Parked domain', proof=middle['url'])
                     visited.update((bridge, contact.base))
@@ -245,7 +261,7 @@ class Verifier(Probe):
             last = evidence[-1]
             signals = set(last['matches'])
             if hard:
-                result.update(verdict='conflict', proof=hard['url'], reason=', '.join(hard['conflicts']))
+                result = conflict_result(result,hard)
             elif last['category']:
                 result.update(category=last['category'], reason='Parked domain' if last['category']=='parked'
                               else 'Possible different operator', proof=last['url'])

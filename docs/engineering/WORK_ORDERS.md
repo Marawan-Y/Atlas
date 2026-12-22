@@ -45,3 +45,11 @@ Copy into a new entry. Give it a unique ID, date, assigned engineer, base SHA, o
 - Rank acronym candidates separately from proof. Identify possible parking and unrelated operators, retain independently proven alternatives and distinguish ambiguity from conflicting evidence.
 - Preserve the original input, operator vetoes, attempts and 74 selections. Maintain access restrictions, selective retry and source yield metrics. No production writes, release or change to the frozen graph.
 - See the [audit, commands and rollback](V422_AUDIT.md). The lead reviews selective evidence before authorizing further batches.
+
+## ATLAS-WO-006 · V4.2.3 redirect screening and candidate selection
+
+22 December 2026 · Atlas technical lead · base 22c3ae4 · draft PR 3. Implemented for review. The previous nine live checks retained 74 selections and added one. Further live work remains paused.
+
+- Add local previews and bounded candidate selection. Identify possible migrations, possible group destinations, shared services, parking and weak relationships. Keep ambiguous court information out of automatic verification.
+- Log human address decisions separately. Preserve prior checks, graph, registry, vetoes and source evidence. Limit P3 to the fixed top 50 pairs, including after a restart.
+- The next operator should follow the [validation and rollback guide](V423_AUDIT.md). Review the offline summary and the held destinations before starting any live work. No changes to production, main or the frozen sample.

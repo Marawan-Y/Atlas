@@ -36,3 +36,7 @@ The operator completed P0 and retained the 60 earlier matches plus two new ones.
 ## V4.2.2 handoff · 22 December 2026
 
 P0 through P2 completed under the prior versions. The current checkpoint has 254 pairs, 259 attempts and 74 selections, including 60 retained. The stem method verified 14 of 214 checked pairs. Acronyms verified zero of 40, with 29 failed checks. These numbers measure the original run. V4.2.2 has no live yield measurement. Use [WO-005](V422_AUDIT.md) before further work. Keep P3, redirects, aliases and bulk rechecks paused.
+
+## V4.2.3 handoff · 22 December 2026
+
+The latest V4.2.2 export has 254 pairs, 268 attempts, 75 selections and no promotions. Three address discrepancies concern two companies. Old attempts keep their original interpretation. Previews never refresh evidence. WO-006 adds a separate reviews423 log and locks P3 to the original 50 highest ranked pairs. The pre-upgrade backup is before-423.sqlite. See [the operating guide](V423_AUDIT.md). A held destination is a risk assessment, not a finding of abuse.

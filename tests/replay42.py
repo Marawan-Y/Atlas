@@ -21,8 +21,9 @@ def main():
     with tempfile.TemporaryDirectory() as tmp, patch.object(Verifier,'_request',return_value=(403,'',b'')) as mock:
         runner=Runner(plan,Path(tmp),Verifier({}))
         for batch in BATCHES:
-            runner.start(batch)
-            runner.thread.join()
+            # Exhaust the historical denial fixtures directly with mocked transport.
+            # The operator's capped selection API is tested separately in test_423.
+            runner.worker(batch,list(plan.jobs[batch]))
             assert runner.note=='Batch complete',runner.note
         assert all(c.args[0].path=='/robots.txt' for c in mock.call_args_list)
         status=runner.status(full=True)

@@ -1,4 +1,4 @@
-"""Private V4.2.2 console. Launch with python benchmark42.py from the pilot worktree."""
+"""Private V4.2.3 console. Launch with python benchmark42.py from the pilot worktree."""
 import argparse
 import json
 import threading
@@ -18,6 +18,11 @@ class Console(Handler):
         if self.path in ('/','/console42.js'):
             name, mime = ('console42.html','text/html') if self.path=='/' else ('console42.js','text/javascript')
             return self.reply((ROOT/'web'/name).read_bytes().replace(b'__TOKEN__', TOKEN.encode()),200,mime)
+        if self.path.startswith('/pending/'):
+            try:
+                return self.reply(self.server.runner.preview(self.path[9:]))
+            except ValueError as exc:
+                return self.reply(dict(error=str(exc)),400)
         if self.path=='/status':
             return self.reply(self.server.runner.status())
         if self.path=='/diagnostics.json':
@@ -33,6 +38,19 @@ class Console(Handler):
                 runner.stop.set()
             elif self.path.startswith('/retry/'):
                 runner.retry(self.path[7:])
+            elif self.path.startswith('/run/'):
+                length = int(self.headers.get('Content-Length',0))
+                if not 0<length<=8192:
+                    raise ValueError('Invalid request size')
+                data = json.loads(self.rfile.read(length))
+                if not isinstance(data,dict) or not isinstance(data.get('tokens'),list):
+                    raise ValueError('Select candidates first')
+                runner.start(self.path[5:],data['tokens'],data.get('limit'))
+            elif self.path.startswith('/review/'):
+                action,_,token = self.path[8:].partition('/')
+                runner.annotate(token,action.replace('-',' '))
+            elif self.path in ('/start/P3','/start/Redirects'):
+                raise ValueError('Preview and select candidates first')
             elif self.path.startswith('/start/'):
                 runner.start(self.path[7:])
             else:

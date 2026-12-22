@@ -10,6 +10,7 @@ from contextlib import closing
 from urllib.parse import urlsplit
 
 from quality42 import priority, recovery
+from controls423 import MAX_RUN, ReviewLog, candidate, ranked, select_pending
 import discovery
 import v4
 from network import clean
@@ -179,7 +180,8 @@ class Plan:
             if any(o['confidence']=='conflict' for o in ranked):
                 state,issue = 'conflict','legal conflict'
             elif state=='review':
-                issue = 'address review'
+                issue = ('court review' if any((o['current'] or {}).get('category')=='ambiguous_court'
+                                               for o in ranked) else 'address review')
             elif graph['status']=='conflict':
                 # Keep the legacy status for consumers. Report its actual cause separately.
                 state,issue = 'conflict','discovery ambiguity'
@@ -250,6 +252,9 @@ class Runner:
             if (db.execute('select 1 from checks limit 1').fetchone() or
                     db.execute('select 1 from attempts421 limit 1').fetchone()):
                 backup_checkpoint(db,folder,'422')
+                backup_checkpoint(db,folder,'423')
+            self.reviews = ReviewLog(db,self.path)
+            self.run_total = self.run_done = 0
             for table in ('checks','attempts421'):
                 for batch,lei,domain,payload in db.execute('select * from '+table+' order by rowid'):
                     pair = (lei,domain)
@@ -270,6 +275,9 @@ class Runner:
 
     def eligible(self,pair):
         result = self.plan.results[pair]
+        review = self.reviews.current(self.tokens[pair])
+        if review and review['action']=='reject match':
+            return False
         return (pair not in self.plan.veto and
                 failure(result)[0] not in {'robots_denied','forbidden','unauthorized',
                     'rate_limit','cooldown','crawl_delay','non_public_address'})
@@ -283,21 +291,50 @@ class Runner:
                 raise ValueError('This selection is stale or ineligible')
             self.launch(self.batch_of[pair],[pair],True)
 
-    def start(self,batch):
+    def preview(self,batch):
         with self.guard:
-            if self.active or batch not in BATCHES:
-                raise ValueError('Busy or unknown batch')
-            if batch in BATCHES[:5] and any(p not in self.plan.results for b in BATCHES[:BATCHES.index(batch)]
-                                              for p in self.plan.jobs[b]):
+            if batch not in BATCHES:
+                raise ValueError('Unknown batch')
+            locked = batch in BATCHES[:5] and any(
+                p not in self.plan.results for b in BATCHES[:BATCHES.index(batch)]
+                for p in self.plan.jobs[b])
+            items = [candidate(self.plan,batch,p,n,digest)
+                     for n,p in enumerate(ranked(self.plan,batch),1) if p not in self.plan.results]
+            return dict(batch=batch,locked=locked,items=items,maximum=MAX_RUN)
+
+    def start(self,batch,tokens=None,limit=MAX_RUN):
+        with self.guard:
+            if self.active:
+                raise ValueError('Another check is active')
+            view = self.preview(batch)
+            if view['locked']:
                 raise ValueError('Complete earlier priority batches first')
-            pending = [p for p in self.plan.jobs[batch] if p not in self.plan.results]
-            if batch in ('P2','P3','Aliases'):
-                pending.sort(key=lambda pair:-self.plan.quality[pair]['points'])
-            if not pending:
-                raise ValueError('No pending checks')
-            self.launch(batch,pending,False)
+            items = view['items']
+            if tokens is None:
+                if batch=='Redirects' or len(items)>MAX_RUN:
+                    raise ValueError('Preview and select candidates first')
+                tokens = [i['token'] for i in items]
+            self.launch(batch,select_pending(items,tokens,limit),False)
+
+    def review_token(self,pair):
+        result = self.plan.results[pair]
+        if result.get('category')!='address_mismatch' or result['verdict']!='review':
+            return None
+        attempt = self.tokens[pair]
+        return digest(['review',attempt,len(self.reviews.entries)])
+
+    def annotate(self,token,action):
+        with self.guard:
+            if self.active or not token:
+                raise ValueError('Busy or missing review token')
+            pair = next((p for p in self.tokens if self.review_token(p)==token),None)
+            if not pair:
+                raise ValueError('Stale or ineligible review')
+            self.reviews.save(pair,self.tokens[pair],action)
+            self.note = 'Review recorded locally. No domain selected by review.'
 
     def launch(self,batch,pending,retry):
+        self.run_total, self.run_done = len(pending), 0
         self.retrying = retry
         self.active, self.note = batch, 'Rechecking one pair' if retry else 'Running'
         self.stop.clear()
@@ -314,13 +351,16 @@ class Runner:
                     self.current = domain
                     start = time.monotonic()
                     result = self.verifier.verify(self.plan.rows[lei],domain)
-                    result.update(seconds=time.monotonic()-start,stamp=now(),version='4.2.2')
+                    result.update(seconds=time.monotonic()-start,stamp=now(),version='4.2.3')
                     with db:
                         db.execute('insert into attempts421 values(?,?,?,?)',(batch,lei,domain,json.dumps(result)))
                     with self.guard:
                         self.record(batch,pair,result)
+                        self.run_done += 1
             self.note = 'Paused' if self.stop.is_set() else (
-                'Recheck saved' if self.retrying else 'Batch complete')
+                'Recheck saved' if self.retrying else (
+                    'Batch complete' if all(p in self.plan.results for p in self.plan.jobs[batch])
+                    else 'Selected checks complete'))
         except Exception as exc:
             self.note = 'Stopped. No automatic retry. '+str(exc)[:180]
         finally:
@@ -349,7 +389,17 @@ class Runner:
             for pair,result in plan.results.items():
                 lei,domain = pair
                 category,stage = failure(result)
-                records.append(dict(name=plan.rows[lei]['name'],lei=lei,domain=domain,
+                review = None
+                if self.review_token(pair):
+                    row = plan.rows[lei]
+                    review = dict(token=self.review_token(pair),proof=result.get('proof'),
+                                  basis=result.get('basis'),decision=self.reviews.current(self.tokens[pair]),
+                                  registry=' '.join(row.get(k) or '' for k in ('street','postcode','city')))
+                relationship = ''
+                if self.batch_of[pair]=='Redirects':
+                    relationship = ('independently verified destination' if result['verdict']=='verified'
+                                    else 'unconfirmed redirect')
+                records.append(dict(relationship=relationship,review=review,name=plan.rows[lei]['name'],lei=lei,domain=domain,
                     batch=self.batch_of[pair],issue=issues.get(lei,''),
                     recovery=(recovery(category) if self.eligible(pair) else 'restricted'),
                     priority=priorities.get(pair),classification=result.get('category',''),
@@ -358,7 +408,11 @@ class Runner:
                     attempts=1+len(self.history[pair]),version=result.get('version','4.2'),
                     token=self.tokens[pair] if self.eligible(pair) else None))
             checked_leis = {lei for lei,_ in plan.results}
-            summary = dict(version='4.2.2',records=records,retrying=self.retrying,
+            redirects = self.preview('Redirects')['items']
+            summary = dict(run_total=self.run_total,run_done=self.run_done,
+                redirect_screen=Counter(i['held'] or 'eligible' for i in redirects),
+                pilot_done=sum(p in plan.results for p in ranked(plan,'P3')[:MAX_RUN]),
+                version='4.2.3',records=records,retrying=self.retrying,
                 issues=Counter(issues.values()),
                 yields={source:dict(verified=counts['verified'],checked=sum(counts.values()),
                         percent=round(100*counts['verified']/sum(counts.values()),2))
@@ -378,5 +432,5 @@ class Runner:
                 for entity in entities:
                     for option in entity['ranked']:
                         option['history'] = list(self.history.get((entity['lei'],option['domain']),()))
-                summary.update(entities=entities, live=list(plan.live.values()), exported=now())
+                summary.update(reviews=list(self.reviews.entries),redirect_preview=redirects,entities=entities, live=list(plan.live.values()), exported=now())
             return summary
