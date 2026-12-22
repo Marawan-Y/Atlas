@@ -53,3 +53,13 @@ Copy into a new entry. Give it a unique ID, date, assigned engineer, base SHA, o
 - Add local previews and bounded candidate selection. Identify possible migrations, possible group destinations, shared services, parking and weak relationships. Keep ambiguous court information out of automatic verification.
 - Log human address decisions separately. Preserve prior checks, graph, registry, vetoes and source evidence. Limit P3 to the fixed top 50 pairs, including after a restart.
 - The next operator should follow the [validation and rollback guide](V423_AUDIT.md). Review the offline summary and the held destinations before starting any live work. No changes to production, main or the frozen sample.
+
+
+## ATLAS-WO-007 · V4.2.4 verification review and pilot closure
+
+22 December 2026 · Atlas technical lead · base 36d1ec7 · draft PR 3. P3's authorized 50 pairs completed: 0 verified, 31 errors, 9 conflicts and 10 unproven. The remaining 1,996 pairs stay held. The original P3 measurement is retained. The next development stage is V4.3 source discovery, not more acronym probing.
+
+- Fix the review workflow for ambiguous court evidence, expose the source of address discrepancies separately from identity proof, and report a completed bounded pilot with no remaining authorized ETA.
+- Keep case actions audit-only; positive annotations are not proof, and reject-match decisions block rechecks. Preserve checkpoint fingerprint, results, histories, prior selections, vetoes and network policy. Do not change parser thresholds based on P3 failures alone.
+- Qualify with synthetic fixtures and a disposable replay of the latest operator export (310 pairs, 325 attempts, 77 selections, zero promotions). Keep the draft and production/main unchanged; no further live batches without a separate work order.
+- See [the decision, upgrade and rollback](V424_AUDIT.md). Operator validation remains open.

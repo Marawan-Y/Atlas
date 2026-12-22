@@ -7,7 +7,11 @@ from discovery import compact
 from registry import norm, now
 
 MAX_RUN = 50
-ACTIONS = ('confirmed discrepancy', 'reject match', 'defer')
+REVIEW_ACTIONS = {
+    'address_mismatch': ('confirmed discrepancy', 'reject match', 'defer'),
+    'ambiguous_court': ('confirmed ambiguity', 'reject match', 'defer'),
+}
+ACTIONS = {action for actions in REVIEW_ACTIONS.values() for action in actions}
 HOSTING = ('squarespace.com','cloudfront.net','github.io','wixsite.com','wordpress.com',
            'azurewebsites.net','webflow.io','amazonaws.com','theconversionpros.com')
 PARKING = ('domainmarkt.de','sedo.com','sedoparking.com','parkingcrew.net','dan.com','afternic.com')

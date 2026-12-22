@@ -1,4 +1,4 @@
-"""Private V4.2.3 console. Launch with python benchmark42.py from the pilot worktree."""
+"""Private V4.2.4 console. Launch with python benchmark42.py from the pilot worktree."""
 import argparse
 import json
 import threading

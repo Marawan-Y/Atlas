@@ -52,7 +52,7 @@ async function refresh(){
     const signature=JSON.stringify([s.active,s.records]);
     if(signature!==last){last=signature;records=s.records;busy=!!s.active;renderRecords();renderReviews();updateRun();}
     const active=s.batches[s.active], total=Object.values(s.batches).reduce((a,b)=>a+b.total,0);
-    byId('stage').textContent=active?s.active+' · '+active.done+' / '+active.total+' · '+(active.eta===null?'Estimating time':Math.ceil(active.eta/60)+' min remaining'):s.checked+' / '+total+' planned pairs';
+    byId('stage').textContent=active?s.active+' · '+active.done+' / '+active.total+' · '+(active.eta===null?'Estimating time':Math.ceil(active.eta/60)+' min remaining'):s.checked+' checked pairs · '+total+' planned (including held)';
     if(active && !s.retrying)byId('stage').textContent=s.active+' · '+s.run_done+' / '+s.run_total+' selected · '+active.done+' / '+active.total+' overall';
     if(s.retrying){byId('stage').textContent='Checking one saved pair';byId('progress').removeAttribute('value');}
     byId('note').textContent=[s.note,s.current].filter(Boolean).join(' · ');
@@ -71,7 +71,13 @@ async function refresh(){
       btn.textContent=b.done===b.total?'Done':key===s.active?'Running':b.done?'Resume preview':'Preview';
       if(key==='P3'){
         meta.textContent+=' · Pilot '+s.pilot_done+' / '+Math.min(b.total,50);
-        if(s.pilot_done===50){btn.disabled=true;btn.textContent='Pilot complete';}
+        meta.textContent+=' · '+s.pilot.held+' outside pilot';
+        if(s.pilot.complete){
+          btn.disabled=true;btn.textContent='Pilot complete';
+          meta.textContent+=' · '+(s.pilot.verdicts.verified||0)+' verified, '+
+            (s.pilot.verdicts.error||0)+' failed, '+(s.pilot.verdicts.conflict||0)+' conflict, '+
+            (s.pilot.verdicts.unproven||0)+' unproven, '+(s.pilot.verdicts.review||0)+' review';
+        }
       }
       if(key==='Redirects')meta.textContent+=' · '+(s.redirect_screen.eligible||0)+' eligible';
       if(key.startsWith('P')&&b.done<b.total)blocked=true;
@@ -90,7 +96,7 @@ async function refresh(){
     line(cmp,'V3 · pilot',s.baseline.v3+' verified');
     line(cmp,'V4 · recovery',s.baseline.v4+' verified');
     line(cmp,'V4.1 · graph',s.baseline.v41_options+' options or conflicts · '+s.baseline.v41_single+' single');
-    line(cmp,'V4.2.3 · integrated',s.verified+' selected · '+(s.confidence.retained||0)+' retained');
+    line(cmp,'V4.2.4 · integrated',s.verified+' selected · '+(s.confidence.retained||0)+' retained');
   }catch(e){byId('error').textContent='Connection lost. Check the local server.';}
 }
 
@@ -102,9 +108,10 @@ function renderReviews(){
     child(row,'span',r.detail+' · '+info.basis);
     child(row,'span','Registry · '+info.registry);
     child(row,'span','Proof · '+info.proof);
+    for(const url of info.discrepancy_sources||[])if(url!==info.proof)child(row,'span','Discrepancy · '+url);
     const actions=child(row,'div','','row');
     child(actions,'b',info.decision?info.decision.action:'Awaiting review');
-    for(const action of ['confirmed discrepancy','reject match','defer']){
+    for(const action of info.actions){
       const button=child(actions,'button',action);
       button.disabled=busy||!!(info.decision&&info.decision.action===action);
       button.onclick=()=>control('/review/'+action.replace(/ /g,'-')+'/'+info.token);

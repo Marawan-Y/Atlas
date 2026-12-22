@@ -10,7 +10,7 @@ from contextlib import closing
 from urllib.parse import urlsplit
 
 from quality42 import priority, recovery
-from controls423 import MAX_RUN, ReviewLog, candidate, ranked, select_pending
+from controls423 import MAX_RUN, REVIEW_ACTIONS, ReviewLog, candidate, ranked, select_pending
 import discovery
 import v4
 from network import clean
@@ -253,6 +253,7 @@ class Runner:
                     db.execute('select 1 from attempts421 limit 1').fetchone()):
                 backup_checkpoint(db,folder,'422')
                 backup_checkpoint(db,folder,'423')
+                backup_checkpoint(db,folder,'424')
             self.reviews = ReviewLog(db,self.path)
             self.run_total = self.run_done = 0
             for table in ('checks','attempts421'):
@@ -318,7 +319,7 @@ class Runner:
 
     def review_token(self,pair):
         result = self.plan.results[pair]
-        if result.get('category')!='address_mismatch' or result['verdict']!='review':
+        if result.get('category') not in REVIEW_ACTIONS or result['verdict']!='review':
             return None
         attempt = self.tokens[pair]
         return digest(['review',attempt,len(self.reviews.entries)])
@@ -330,6 +331,8 @@ class Runner:
             pair = next((p for p in self.tokens if self.review_token(p)==token),None)
             if not pair:
                 raise ValueError('Stale or ineligible review')
+            if action not in REVIEW_ACTIONS[self.plan.results[pair]['category']]:
+                raise ValueError('Action does not apply to this review')
             self.reviews.save(pair,self.tokens[pair],action)
             self.note = 'Review recorded locally. No domain selected by review.'
 
@@ -351,7 +354,7 @@ class Runner:
                     self.current = domain
                     start = time.monotonic()
                     result = self.verifier.verify(self.plan.rows[lei],domain)
-                    result.update(seconds=time.monotonic()-start,stamp=now(),version='4.2.3')
+                    result.update(seconds=time.monotonic()-start,stamp=now(),version='4.2.4')
                     with db:
                         db.execute('insert into attempts421 values(?,?,?,?)',(batch,lei,domain,json.dumps(result)))
                     with self.guard:
@@ -372,10 +375,17 @@ class Runner:
         with self.guard:
             plan = self.plan
             batches = {}
+            pilot_pairs = ranked(plan,'P3')[:MAX_RUN]
+            pilot_counts = Counter(plan.results[p]['verdict'] for p in pilot_pairs if p in plan.results)
+            pilot_done = sum(pilot_counts.values())
             for name,jobs in plan.jobs.items():
                 done = sum(pair in plan.results for pair in jobs)
                 batches[name] = dict(companies=len({p[0] for p in jobs}), total=len(jobs), done=done,
                     eta=round(self.elapsed[name]*(len(jobs)-done)/done) if done else None)
+                if name=='P3':
+                    # ETA reflects the admitted cohort, not its permanently held remainder.
+                    batches[name]['eta'] = (round(self.elapsed[name]*(len(pilot_pairs)-pilot_done)/pilot_done)
+                                            if pilot_done else None)
             entities = [plan.resolve(lei) for lei in plan.rows]
             states = Counter(e['status'] for e in entities)
             sources = defaultdict(Counter)
@@ -392,9 +402,14 @@ class Runner:
                 review = None
                 if self.review_token(pair):
                     row = plan.rows[lei]
+                    kind = result['category']
+                    registry_fields = ('court','reg_no') if kind=='ambiguous_court' else ('street','postcode','city')
                     review = dict(token=self.review_token(pair),proof=result.get('proof'),
                                   basis=result.get('basis'),decision=self.reviews.current(self.tokens[pair]),
-                                  registry=' '.join(row.get(k) or '' for k in ('street','postcode','city')))
+                                  category=kind,actions=REVIEW_ACTIONS[kind],
+                                  registry=' '.join(row.get(k) or '' for k in registry_fields),
+                                  discrepancy_sources=list(dict.fromkeys(e['url'] for e in result.get('evidence',[])
+                                        if e.get('url') and e.get('conflicts'))))
                 relationship = ''
                 if self.batch_of[pair]=='Redirects':
                     relationship = ('independently verified destination' if result['verdict']=='verified'
@@ -411,8 +426,10 @@ class Runner:
             redirects = self.preview('Redirects')['items']
             summary = dict(run_total=self.run_total,run_done=self.run_done,
                 redirect_screen=Counter(i['held'] or 'eligible' for i in redirects),
-                pilot_done=sum(p in plan.results for p in ranked(plan,'P3')[:MAX_RUN]),
-                version='4.2.3',records=records,retrying=self.retrying,
+                pilot_done=pilot_done,
+                pilot=dict(total=len(pilot_pairs),done=pilot_done,held=len(plan.jobs['P3'])-len(pilot_pairs),
+                           complete=pilot_done==len(pilot_pairs),verdicts=pilot_counts),
+                version='4.2.4',records=records,retrying=self.retrying,
                 issues=Counter(issues.values()),
                 yields={source:dict(verified=counts['verified'],checked=sum(counts.values()),
                         percent=round(100*counts['verified']/sum(counts.values()),2))

@@ -33,8 +33,8 @@ meter{width:45%;height:16px;accent-color:#087564}.bar{margin:9px 0;display:grid;
 #limit{width:80px}#run-error{color:#a53620}
 </style>
 <main>
-<header><div><small>Atlas &nbsp; / &nbsp; System 01 &nbsp; / &nbsp; V4.2.3</small><h1>Verification benchmark</h1></div>
-<a href="/diagnostics.json" download="Atlas-V423-diagnostics.json">Export diagnostics ↓</a></header>
+<header><div><small>Atlas &nbsp; / &nbsp; System 01 &nbsp; / &nbsp; V4.2.4</small><h1>Verification benchmark</h1></div>
+<a href="/diagnostics.json" download="Atlas-V424-diagnostics.json">Export diagnostics ↓</a></header>
 <p>Frozen pilot · 1,000 entities · Local results only · No publication</p><p id="error" role="alert"></p>
 <div class="stats">
 <article><label>Checks saved</label><strong id="checked">—</strong>Domain pairs</article>
@@ -43,8 +43,8 @@ meter{width:45%;height:16px;accent-color:#087564}.bar{margin:9px 0;display:grid;
 <article><label>Failed checks</label><strong id="failed">—</strong><span id="affected"></span></article>
 </div>
 <section id="run"><div class="row"><div><b id="stage">Loading…</b><div id="note" role="status"></div></div><button id="pause" disabled>Pause after check</button></div><progress id="progress" max="1" value="0"></progress></section>
-<section id="reviews" hidden><h2>Address discrepancies</h2>
-<p>Compare the registry with the proof page. These local decisions never change verification or publish a match.</p>
+<section id="reviews" hidden><h2>Identity reviews</h2>
+<p>Compare the registry with the proof and discrepancy sources. These local decisions never change verification or publish a match.</p>
 <div id="cases"></div></section>
 <section id="inspect">
 <div class="row"><h2>Review and recheck</h2><small id="attempts"></small></div>
@@ -55,7 +55,7 @@ meter{width:45%;height:16px;accent-color:#087564}.bar{margin:9px 0;display:grid;
 <div id="records"></div>
 <p>Recheck live contacts one domain pair. Earlier attempts stay in the export. Access restrictions remain in force.</p>
 </section>
-<div class="grid"><section><h2>Pending checks</h2><p>Preview without contacting sites. The first 50 ranked P3 pairs form a fixed pilot. Resume previews remaining candidates.</p><div id="jobs"></div></section>
+<div class="grid"><section><h2>Pending checks</h2><p>Preview without contacting sites. The first 50 ranked P3 pairs form a fixed pilot. Candidates outside that cohort remain held.</p><div id="jobs"></div></section>
 <aside><section><h2>Evidence confidence</h2><p id="issues"></p><div id="confidence"></div><p>Retained means prior proof only. A lead still needs verification.</p></section>
 <section><h2>Verification yield</h2><p>Verified pairs / completed checks by discovery method</p><div id="sources"></div></section></aside></div>
 <section id="planner" hidden>

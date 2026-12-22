@@ -40,3 +40,10 @@ P0 through P2 completed under the prior versions. The current checkpoint has 254
 ## V4.2.3 handoff · 22 December 2026
 
 The latest V4.2.2 export has 254 pairs, 268 attempts, 75 selections and no promotions. Three address discrepancies concern two companies. Old attempts keep their original interpretation. Previews never refresh evidence. WO-006 adds a separate reviews423 log and locks P3 to the original 50 highest ranked pairs. The pre-upgrade backup is before-423.sqlite. See [the operating guide](V423_AUDIT.md). A held destination is a risk assessment, not a finding of abuse.
+
+
+## V4.2.4 handoff · 22 December 2026
+
+The six selected redirect checks added two selections. The bounded P3 pilot then checked 50 pairs across 45 entities with zero new verifications, 31 errors, 9 conflicts and 10 unproven. Across all checks, acronym yield is 0/90, stem yield 15/214, redirect yield 2/6. There are 77 selected entities on the 1,000-row cohort (60 retained and 17 verified), 310 checked pairs, 325 attempts and zero promotions. Verified coverage is not reviewed precision. P3 is not representative of the whole graph.
+
+The owner agreed to advance through V4.2.4 (verification defects), V4.3 (multi-source discovery and benchmarking), V4.4 (universe expansion and deduplication), V5 (employer classification and recruitment intelligence), and V6 (continuous opportunity monitoring). Preserve the frozen cohort through the discovery comparison. Do not unlock the other 1,996 P3 candidates or Aliases by default. See [WO-007](V424_AUDIT.md).
