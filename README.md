@@ -4,6 +4,10 @@ Explore a fixed 8 December 2026 German legal-entity snapshot and enrich active e
 
 **Start here** — Open Atlas-Demo.html for an offline preview, then Atlas-Walkthrough.html for the Arabic design and business review. The dashboard itself is in English. Complete data access requires the app.
 
+## V4.4 company universe audit
+
+Run `python audit44.py --out output/v44` on an initialized installation. Open the private report.html to compare active pairs. The [registry audit guide](docs/engineering/V44_AUDIT.md) covers identity checks, exclusions, review priorities and rollback. This offline command leaves the production database, verification history and website review gates intact.
+
 ## V4.3.2 reverse legal search
 
 [Plan or replay the controlled discovery trial](docs/engineering/V432_AUDIT.md). The Python CLI works offline. A separate connected search adapter collected indexed evidence on ten previously missing companies. Two domains passed screening. Two conflicting alternatives remain held. No selections or registry rows changed.

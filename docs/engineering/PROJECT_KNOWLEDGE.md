@@ -59,3 +59,7 @@ The operator reproduced V4.3 with 77 selections, 310 historical checks and 325 a
 ## V4.3.2 handoff · 23 December 2026
 
 The owner retained the original roadmap with bounded discovery research and an MVP review after each major stage. WO-010 tested the next ten previously missing entities. The register query found both screened candidates. Directory evidence introduced competing domains for a third entity. Secondary lookups supported the two candidates, but independent precision remains unknown. Preserve the 77 selections, 310 historical checks and 325 attempts. Consult the [trial audit](V432_AUDIT.md) before further work. Keep private captures, reviews and replay files out of Git.
+
+## V4.4 handoff · 23 December 2026
+
+WO-011 reconciled every record with the fixed snapshot. The audit preserves one legal identity per LEI, retains ceased records and isolates unknown status. The 363 DUPLICATE and 170 ANNULLED source flags already fall outside the active queue. No registration key repeated among 213,958 usable authority/type/number keys. Review 11 active pairs with incomplete registration keys first. Keep 16 active pairs with different keys separate pending better evidence. See [the audit and review procedure](V44_AUDIT.md). No discovery results have been promoted. Website precision remains an independent gate.

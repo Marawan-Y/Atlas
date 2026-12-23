@@ -87,3 +87,11 @@ Copy into a new entry. Give it a unique ID, date, assigned engineer, base SHA, o
 - Keep the original roadmap. Limit this experiment to positions 11–20 among the 421 missing companies. Compare register and court queries with locality and directory queries. Stop after one pass. Preserve the checkpoint, vetoes and competing evidence.
 - 28 planned public searches yielded four distinct pairs across three companies. Two candidates passed screening and two alternatives were held. No direct company requests or promotions. No authorization for live verification, registry expansion or release.
 - See [the audit and replay procedure](V432_AUDIT.md). Evaluate the result against the MVP before expanding search volume. V4.4 remains pending.
+
+## ATLAS-WO-011 · V4.4 company universe audit and deduplication
+
+23 December 2026 · Atlas technical lead · base 6be0644 · draft PR 3. V4.3.2 offline Windows replay accepted. Existing registry audited. No new source import.
+
+- Match all four original files to SQLite, preserve identifiers, city totals, operator evidence and historical records. Produce a distinct active LEI view and a private prioritized review list. Treat brands, company relationships, websites and hiring signals separately.
+- All 250,100 records reconciled. The 236,340 active identities include 27 pairs for comparison. Eleven pairs lack complete registration keys and sixteen have differing keys. No cross-LEI merge was supported.
+- Review [the audit, reproducibility checks and update policy](V44_AUDIT.md). Keep independent website precision, registry expansion, production integration, deployment and main changes outside this order.
