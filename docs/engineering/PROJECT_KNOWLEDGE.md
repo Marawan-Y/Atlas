@@ -55,3 +55,7 @@ The operator confirmed the 4.2.4 checkpoint. Use benchmark43.py and sources43.py
 ## V4.3.1 handoff · 22 December 2026
 
 The operator reproduced V4.3 with 77 selections, 310 historical checks and 325 attempts. Regional OSM screening found zero eligible pairs across Berlin and Bremen. The Bremen extract also linked one out-of-state operator, held for conflicting locality. Hamburg failed upstream. Keep source failures, holds, reviewed precision and verified coverage separate. A legal check can corroborate an observed domain and cannot count as a second independent discovery. Review the [WO-009 audit](V431_AUDIT.md) before further work. No live company batch has started. V4.4 remains pending.
+
+## V4.3.2 handoff · 23 December 2026
+
+The owner retained the original roadmap with bounded discovery research and an MVP review after each major stage. WO-010 tested the next ten previously missing entities. The register query found both screened candidates. Directory evidence introduced competing domains for a third entity. Secondary lookups supported the two candidates, but independent precision remains unknown. Preserve the 77 selections, 310 historical checks and 325 attempts. Consult the [trial audit](V432_AUDIT.md) before further work. Keep private captures, reviews and replay files out of Git.

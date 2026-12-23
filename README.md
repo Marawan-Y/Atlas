@@ -4,6 +4,10 @@ Explore a fixed 8 December 2026 German legal-entity snapshot and enrich active e
 
 **Start here** — Open Atlas-Demo.html for an offline preview, then Atlas-Walkthrough.html for the Arabic design and business review. The dashboard itself is in English. Complete data access requires the app.
 
+## V4.3.2 reverse legal search
+
+[Plan or replay the controlled discovery trial](docs/engineering/V432_AUDIT.md). The Python CLI works offline. A separate connected search adapter collected indexed evidence on ten previously missing companies. Two domains passed screening. Two conflicting alternatives remain held. No selections or registry rows changed.
+
 ## V4.3.1 regional discovery
 
 [Run the regional benchmark](docs/engineering/V431_AUDIT.md) to compare a permitted Overpass extract against the frozen cohort. The default run is offline. Regional acquisition and company checks are separate operations. The two regional trials yielded no eligible OSM pairs. Company checks require a separate live work order.

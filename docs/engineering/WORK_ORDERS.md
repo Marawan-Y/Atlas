@@ -79,3 +79,11 @@ Copy into a new entry. Give it a unique ID, date, assigned engineer, base SHA, o
 - Add bounded regional Overpass acquisition, cache validation, independent source runs, address and domain review reasons, and a separate preview for legal checks. Preserve the frozen registry, checkpoint, operator vetoes, Aliases and remaining P3 holds.
 - Real Berlin and Bremen extracts yielded no eligible pairs. One operator observation outside the registered region is held. Hamburg acquisition failed. Keep independent review and any further company traffic under separate authorization.
 - See [measurements, controls and rollback](V431_AUDIT.md). No population expansion, merge, production promotion or deployment.
+
+## ATLAS-WO-010 · V4.3.2 reverse legal search and directory comparison
+
+23 December 2026 · Atlas technical lead · base cf4422c · draft PR 3. WO-009 Windows offline replay accepted. Engineering and bounded discovery trial completed for review. Independent labels remain open.
+
+- Keep the original roadmap. Limit this experiment to positions 11–20 among the 421 missing companies. Compare register and court queries with locality and directory queries. Stop after one pass. Preserve the checkpoint, vetoes and competing evidence.
+- 28 planned public searches yielded four distinct pairs across three companies. Two candidates passed screening and two alternatives were held. No direct company requests or promotions. No authorization for live verification, registry expansion or release.
+- See [the audit and replay procedure](V432_AUDIT.md). Evaluate the result against the MVP before expanding search volume. V4.4 remains pending.
