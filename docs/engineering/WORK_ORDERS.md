@@ -95,3 +95,11 @@ Copy into a new entry. Give it a unique ID, date, assigned engineer, base SHA, o
 - Match all four original files to SQLite, preserve identifiers, city totals, operator evidence and historical records. Produce a distinct active LEI view and a private prioritized review list. Treat brands, company relationships, websites and hiring signals separately.
 - All 250,100 records reconciled. The 236,340 active identities include 27 pairs for comparison. Eleven pairs lack complete registration keys and sixteen have differing keys. No cross-LEI merge was supported.
 - Review [the audit, reproducibility checks and update policy](V44_AUDIT.md). Keep independent website precision, registry expansion, production integration, deployment and main changes outside this order.
+
+## ATLAS-WO-012 · V5.0 existing data assessment and employer intelligence readiness
+
+26 December 2026 · Atlas technical lead · base 6924a79 · draft PR 3. V4.4 Windows reconciliation accepted. Offline assessment implemented for review. Operator measurement and independent sector labels remain open.
+
+- Reconcile the V4.4 projection. Audit existing site, career and industry evidence, sharing, historical accessibility signals, source completeness, freshness and processing outcomes. Export private review cohorts.
+- Compare four local sector methods with explicit abstention, prepare blind samples and support paired scoring of external predictions. Keep model selection conditional on independently measured quality.
+- See [qualification, model decision and rollback](V50_AUDIT.md). No registry expansion, live requests, paid dependencies, trained production classifier, deployment or merge.

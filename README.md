@@ -4,6 +4,10 @@ Explore a fixed 8 December 2026 German legal-entity snapshot and enrich active e
 
 **Start here** — Open Atlas-Demo.html for an offline preview, then Atlas-Walkthrough.html for the Arabic design and business review. The dashboard itself is in English. Complete data access requires the app.
 
+## V5.0 existing data and employer intelligence readiness
+
+Run `python assess50.py --out output/v50` against your initialized local installation. Open the private report.html to inspect site identity, career evidence, processing history and sector coverage. The [assessment guide](docs/engineering/V50_AUDIT.md) describes the review sample and how to compare a local model. No packages, network access, production changes or V4 checkpoint files are required.
+
 ## V4.4 company universe audit
 
 Run `python audit44.py --out output/v44` on an initialized installation. Open the private report.html to compare active pairs. The [registry audit guide](docs/engineering/V44_AUDIT.md) covers identity checks, exclusions, review priorities and rollback. This offline command leaves the production database, verification history and website review gates intact.

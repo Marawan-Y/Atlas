@@ -63,3 +63,9 @@ The owner retained the original roadmap with bounded discovery research and an M
 ## V4.4 handoff · 23 December 2026
 
 WO-011 reconciled every record with the fixed snapshot. The audit preserves one legal identity per LEI, retains ceased records and isolates unknown status. The 363 DUPLICATE and 170 ANNULLED source flags already fall outside the active queue. No registration key repeated among 213,958 usable authority/type/number keys. Review 11 active pairs with incomplete registration keys first. Keep 16 active pairs with different keys separate pending better evidence. See [the audit and review procedure](V44_AUDIT.md). No discovery results have been promoted. Website precision remains an independent gate.
+
+## V5.0 handoff · 26 December 2026
+
+WO-012 starts System 01 employer intelligence with an [offline assessment](V50_AUDIT.md). The operator reproduced the V4.4 partition on Windows. Local link counts vary by installation. Measure readiness on the installation that owns the evidence. Keep registry expansion deferred. The 77 V4.2 selections remain a separate experiment.
+
+Use deterministic checks for identity, freshness, conflicting sources, board provenance and abstention. Name-based sectors are browsing hints. Compare models on independently labelled examples before selecting one. Never train against production guesses, treat ATS recognition as a vacancy or use a sector to decide whether an entity employs people.
