@@ -4,6 +4,10 @@ Explore a fixed 8 December 2026 German legal-entity snapshot and enrich active e
 
 **Start here** — Open Atlas-Demo.html for an offline preview, then Atlas-Walkthrough.html for the Arabic design and business review. The dashboard itself is in English. Complete data access requires the app.
 
+## V5.2.1 development diagnostics
+
+Run `python benchmark521.py --lock <freeze_sha256> --out output/v521` using the saved V5.2 comparison with MiniLM and E5. Read the [diagnostic guide](docs/engineering/V521_AUDIT.md) before sharing the blind development packet. The original freeze stays intact. No evaluation labels are used.
+
 ## V5.2 private industry benchmark
 
 Run `python benchmark52.py --source output/v51 --out output/v52` with the original profile directory. Open report.html. [Benchmark guide](docs/engineering/V52_AUDIT.md) covers the optional local encoders, grouped learning, independent review and frozen evaluation. The base experiment uses the standard library. No model selection or registry writes.

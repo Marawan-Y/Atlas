@@ -119,3 +119,10 @@ Copy into a new entry. Give it a unique ID, date, assigned engineer, base SHA, o
 - Audit text quality and partition integrity, freeze paired industry predictions, support group-aware development and separate random and conflict metrics. Keep every unknown visible.
 - Exercise rules, sparse models, local multilingual encoders and agreement. External predictions are optional. [Run and decision guide](V52_AUDIT.md).
 - No employer requests, new registry records, paid services, checkpoint changes, production selection, release or merge. No private inputs, weights or reports in Git.
+
+## ATLAS-WO-015 · V5.2.1 classification diagnostics, calibration and reference pilot
+
+27 December 2026 · Atlas technical lead · base fdd3325 · draft PR 3. Windows V5.2 predictions accepted. Implementation and synthetic qualification complete. Operator diagnostics and independent development labels remain open.
+
+- Verify the original freeze, compare every available pair on development and reproduce both encoders at 0.03 before inspecting score distributions and seven margins. Break down coverage and disagreements. Prepare up to 100 distinct groups for blind review.
+- Keep the 300 random and 14 extra evaluation cases locked. No production changes, downloads, company requests, publishing, merge or model selection. [Operating guide, tests and rollback](V521_AUDIT.md).

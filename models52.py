@@ -60,7 +60,7 @@ def sparse(rows, train, method):
     return dict(results,**oof), {'sklearn':sklearn.__version__, 'folds':len(list(folds(rows,train)))}
 
 
-def embeddings(rows, root, method):
+def embeddings(rows, root, method, trace=None):
     """Trusted local encoder export with final hidden state, never a remote model ID."""
     import numpy as np
     import tokenizers
@@ -86,8 +86,10 @@ def embeddings(rows, root, method):
     require({'attention_mask','input_ids'}<=names<=
             {'input_ids','attention_mask','token_type_ids'}, 'Unexpected ONNX inputs')
 
-    def embed(text):
+    def embed(text, key=None):
         enc = tokenizer.encode(('query: ' if e5 else '')+text)
+        if trace is not None and key is not None:
+            trace[key] = dict(tokens=len(enc.ids), at_limit=len(enc.ids)==limit)
         inputs = dict(input_ids=enc.ids, attention_mask=enc.attention_mask, token_type_ids=enc.type_ids)
         batch = {name:np.asarray([inputs[name]],dtype=np.int64) for name in names}
         hidden = session.run(['last_hidden_state'],batch)[0]
@@ -98,12 +100,22 @@ def embeddings(rows, root, method):
         return vec/norm
 
     prototypes = np.stack([embed(d) for d in DESCRIPTIONS])
+    if trace is not None:
+        named = np.stack([embed(s+' '+d) for s,d in zip(SECTORS,DESCRIPTIONS,strict=True)])
     guesses = {}
     for k,row in rows.items():
         guesses[k] = None
         if row['text']:
-            sims = prototypes @ embed(row['text'])
+            vector = embed(row['text'],k)
+            sims = prototypes @ vector
             top, runner = np.argsort(-sims)[:2]
+            if trace is not None:
+                alternate = named @ vector
+                i,j = np.argsort(-alternate)[:2]
+                trace[k].update(named_top=list(SECTORS)[i],named_margin=float(alternate[i]-alternate[j]))
+                trace[k].update(top=list(SECTORS)[top], runner=list(SECTORS)[runner],
+                                first=float(sims[top]), second=float(sims[runner]),
+                                margin=float(sims[top]-sims[runner]))
             if sims[top]-sims[runner]>=0.03:
                 guesses[k] = list(SECTORS)[top]
     return guesses, dict(onnxruntime=ort.__version__, tokenizers=tokenizers.__version__,

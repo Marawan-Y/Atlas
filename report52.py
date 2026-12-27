@@ -20,13 +20,13 @@ th{text-align:right;font-size:.85em}th:first-child{text-align:left}
 """
 
 
-def page(path,title,body,script=''):
+def page(path,title,body,script='',version='5.2'):
     sha = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
     path.write_text(f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{sha}'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Atlas 5.2 | {title}</title><style>{CSS}</style>
-<header>ATLAS · SYSTEM 01 / PRIVATE<h1>{title}</h1>Primary industry · Offline / 5.2</header>
+<title>Atlas {version} | {title}</title><style>{CSS}</style>
+<header>ATLAS · SYSTEM 01 / PRIVATE<h1>{title}</h1>Primary industry · Offline / {version}</header>
 {body}<script>{script}</script></html>""",encoding='utf8',newline='\n')
 
 
@@ -123,7 +123,7 @@ show(0);
 """
 
 
-def editor(path,seal,part,rows):
+def editor(path,seal,part,rows,version='5.2'):
     items = [{k:rows[key][k] for k in ('key','lei','name','text')} for key in sorted(rows)]
     js = 'const [snapshot,split,rows]='+json.dumps([seal,part,items]).replace('<',r'\u003c')+';'+JS
     body = """<section>Label the main business of this exact legal entity. Check an independent reference.
@@ -137,4 +137,4 @@ def editor(path,seal,part,rows):
     <button id="back">Previous</button> <button id="skip">Skip</button> <button id="save">Record and next</button>
     <button id="clear">Clear row</button></section>
     <section><button id="export">Export JSONL</button><label>Resume from your own export<input type="file" id="file"></label></section>"""
-    page(path, part.title()+' review',body,js)
+    page(path, part.title()+' review',body,js,version)

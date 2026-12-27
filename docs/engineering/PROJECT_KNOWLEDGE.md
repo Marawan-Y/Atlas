@@ -77,3 +77,7 @@ WO-013 accepts the Windows V5.0 run on 618f526. Freeze the original eligible tex
 ## V5.2 handoff · 27 December 2026
 
 WO-014 accepts the Windows V5.1 extraction on a81755e. The [private industry benchmark](V52_AUDIT.md) uses cleaned text alone. Preserve the random evaluation sample, challenge flags and related-company holds. Compare rules, bilingual prototypes, supervised sparse models and local encoders. Keep primary industry separate from technical capabilities and opportunities. A development nomination is provisional. Independent labels, a frozen comparison and a product decision are still required. No empirical model winner on the operator cohort yet.
+
+## V5.2.1 handoff · 27 December 2026
+
+WO-015 accepts the Windows V5.2 prediction run on fdd3325. Rule and MiniLM coverage were close for M02 and M05. Their overlap and correctness cannot be inferred from those totals. E5 abstained frequently at 0.03 and limited M07 coverage. [Development diagnostics](V521_AUDIT.md) use the saved prediction lock, replay encoder margins and prepare a private pilot. Preserve the independent evaluation and holds. No threshold or model has earned production selection.
