@@ -4,6 +4,10 @@ Explore a fixed 8 December 2026 German legal-entity snapshot and enrich active e
 
 **Start here** — Open Atlas-Demo.html for an offline preview, then Atlas-Walkthrough.html for the Arabic design and business review. The dashboard itself is in English. Complete data access requires the app.
 
+## V5.2 private industry benchmark
+
+Run `python benchmark52.py --source output/v51 --out output/v52` with the original profile directory. Open report.html. [Benchmark guide](docs/engineering/V52_AUDIT.md) covers the optional local encoders, grouped learning, independent review and frozen evaluation. The base experiment uses the standard library. No model selection or registry writes.
+
 ## V5.1 company profiles and features
 
 Run `python profile51.py --baseline output/v50 --out output/v51` with the actual directory of the original unscored assessment. Open report.html in the new folder. The [profile guide](docs/engineering/V51_AUDIT.md) covers traceable evidence, German and English text, blind review and group separation. The command operates offline and never trains a model or updates the registry.

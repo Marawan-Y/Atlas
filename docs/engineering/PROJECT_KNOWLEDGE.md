@@ -73,3 +73,7 @@ Use deterministic checks for identity, freshness, conflicting sources, board pro
 ## V5.1 handoff · 27 December 2026
 
 WO-013 accepts the Windows V5.0 run on 618f526. Freeze the original eligible text population, including conflicts. Keep deterministic evidence checks, multi-dimensional fields and separate evaluation inputs for a future hybrid architecture. [V5.1](V51_AUDIT.md) exports private review profiles, clean text and an untouched evaluation sample. Use the independent random slice for primary evaluation and report conflicts separately. Neither a keyword nor a page language establishes a capability or hiring requirement. No crawling or model selection in this stage.
+
+## V5.2 handoff · 27 December 2026
+
+WO-014 accepts the Windows V5.1 extraction on a81755e. The [private industry benchmark](V52_AUDIT.md) uses cleaned text alone. Preserve the random evaluation sample, challenge flags and related-company holds. Compare rules, bilingual prototypes, supervised sparse models and local encoders. Keep primary industry separate from technical capabilities and opportunities. A development nomination is provisional. Independent labels, a frozen comparison and a product decision are still required. No empirical model winner on the operator cohort yet.

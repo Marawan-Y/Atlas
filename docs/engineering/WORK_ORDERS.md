@@ -111,3 +111,11 @@ Copy into a new entry. Give it a unique ID, date, assigned engineer, base SHA, o
 - Replay the original V5.0 evidence in one read transaction. Preserve the full text cohort and conflicts, provenance, check times and confidence semantics. Create local profiles, clean German and English segments and a multi-dimensional taxonomy.
 - Keep prior sector guesses out of model inputs. Protect the original review sample and related groups. Reserve conflicts for additional evaluation without double counting. Keep model comparison and selection in V5.2.
 - See [the operating guide, limitations and rollback](V51_AUDIT.md). No registry writes, live enrichment, production promotion, paid services or release.
+
+## ATLAS-WO-014 · V5.2 classification intelligence and model benchmarking
+
+27 December 2026 · Atlas technical lead · base a81755e · draft PR 3. Windows V5.1 extraction accepted. Benchmark and blind review implemented. Operator measurements, independent labels and the model decision remain open.
+
+- Audit text quality and partition integrity, freeze paired industry predictions, support group-aware development and separate random and conflict metrics. Keep every unknown visible.
+- Exercise rules, sparse models, local multilingual encoders and agreement. External predictions are optional. [Run and decision guide](V52_AUDIT.md).
+- No employer requests, new registry records, paid services, checkpoint changes, production selection, release or merge. No private inputs, weights or reports in Git.
