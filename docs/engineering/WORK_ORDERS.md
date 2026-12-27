@@ -103,3 +103,11 @@ Copy into a new entry. Give it a unique ID, date, assigned engineer, base SHA, o
 - Reconcile the V4.4 projection. Audit existing site, career and industry evidence, sharing, historical accessibility signals, source completeness, freshness and processing outcomes. Export private review cohorts.
 - Compare four local sector methods with explicit abstention, prepare blind samples and support paired scoring of external predictions. Keep model selection conditional on independently measured quality.
 - See [qualification, model decision and rollback](V50_AUDIT.md). No registry expansion, live requests, paid dependencies, trained production classifier, deployment or merge.
+
+## ATLAS-WO-013 · V5.1 company intelligence extraction and feature engineering
+
+27 December 2026 · Atlas technical lead · base 618f526 · draft PR 3. V5.0 Windows run accepted. Offline V5.1 implemented for review. Operator extraction and independent human review remain open.
+
+- Replay the original V5.0 evidence in one read transaction. Preserve the full text cohort and conflicts, provenance, check times and confidence semantics. Create local profiles, clean German and English segments and a multi-dimensional taxonomy.
+- Keep prior sector guesses out of model inputs. Protect the original review sample and related groups. Reserve conflicts for additional evaluation without double counting. Keep model comparison and selection in V5.2.
+- See [the operating guide, limitations and rollback](V51_AUDIT.md). No registry writes, live enrichment, production promotion, paid services or release.

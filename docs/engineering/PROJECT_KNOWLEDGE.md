@@ -69,3 +69,7 @@ WO-011 reconciled every record with the fixed snapshot. The audit preserves one 
 WO-012 starts System 01 employer intelligence with an [offline assessment](V50_AUDIT.md). The operator reproduced the V4.4 partition on Windows. Local link counts vary by installation. Measure readiness on the installation that owns the evidence. Keep registry expansion deferred. The 77 V4.2 selections remain a separate experiment.
 
 Use deterministic checks for identity, freshness, conflicting sources, board provenance and abstention. Name-based sectors are browsing hints. Compare models on independently labelled examples before selecting one. Never train against production guesses, treat ATS recognition as a vacancy or use a sector to decide whether an entity employs people.
+
+## V5.1 handoff · 27 December 2026
+
+WO-013 accepts the Windows V5.0 run on 618f526. Freeze the original eligible text population, including conflicts. Keep deterministic evidence checks, multi-dimensional fields and separate evaluation inputs for a future hybrid architecture. [V5.1](V51_AUDIT.md) exports private review profiles, clean text and an untouched evaluation sample. Use the independent random slice for primary evaluation and report conflicts separately. Neither a keyword nor a page language establishes a capability or hiring requirement. No crawling or model selection in this stage.
