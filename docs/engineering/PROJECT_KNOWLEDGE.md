@@ -81,3 +81,7 @@ WO-014 accepts the Windows V5.1 extraction on a81755e. The [private industry ben
 ## V5.2.1 handoff · 27 December 2026
 
 WO-015 accepts the Windows V5.2 prediction run on fdd3325. Rule and MiniLM coverage were close for M02 and M05. Their overlap and correctness cannot be inferred from those totals. E5 abstained frequently at 0.03 and limited M07 coverage. [Development diagnostics](V521_AUDIT.md) use the saved prediction lock, replay encoder margins and prepare a private pilot. Preserve the independent evaluation and holds. No threshold or model has earned production selection.
+
+## V5.3 handoff · 28 December 2026
+
+WO-016 accepts the V5.2.1 Windows run and the V5.2.2 provisional scoring pass. M02 is the comparator. The old AI pilot informed development of the rules, so matches on that pilot do not estimate generalization. [V5.3](V53_AUDIT.md) separates organization, economic activity and mention-level signals. The member sector does not establish an association's own activity. Use the private profiles as development inputs for technical capabilities. Do not filter employers by primary sector or infer hiring from mentions. Keep evaluation, official coding, live discovery and production qualification separate.

@@ -126,3 +126,10 @@ Copy into a new entry. Give it a unique ID, date, assigned engineer, base SHA, o
 
 - Verify the original freeze, compare every available pair on development and reproduce both encoders at 0.03 before inspecting score distributions and seven margins. Break down coverage and disagreements. Prepare up to 100 distinct groups for blind review.
 - Keep the 300 random and 14 extra evaluation cases locked. No production changes, downloads, company requests, publishing, merge or model selection. [Operating guide, tests and rollback](V521_AUDIT.md).
+
+## ATLAS-WO-016 · V5.3 organization type and industry classification
+
+28 December 2026 · Atlas technical lead · base 5e04073 · draft PR 3. Development implementation and rehearsal complete. Operator replay and new independent development reviews remain open.
+
+- Use the frozen V5.1 profiles and V5.2.1 traces. Separate organizational form, activity and secondary evidence. Detect poor inputs, represent missing decisions and test both E5 margins. Preserve the development pilot and extend it by up to 100 unrelated groups.
+- No use of evaluation labels, recruitment claims, state updates, production selection, paid services or release. No network or encoder inference in the V5.3 command. [Validation, handoff and rollback](V53_AUDIT.md).

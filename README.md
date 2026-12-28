@@ -4,6 +4,10 @@ Explore a fixed 8 December 2026 German legal-entity snapshot and enrich active e
 
 **Start here** — Open Atlas-Demo.html for an offline preview, then Atlas-Walkthrough.html for the Arabic design and business review. The dashboard itself is in English. Complete data access requires the app.
 
+## V5.3 organization and activity profiles
+
+Run `python classify53.py --cache-lock <saved V5.2.1 cache_lock> --out output/v53` from the project root. [Private operating guide](docs/engineering/V53_AUDIT.md) covers provisional comparisons, the blind development extension and qualified use of local scores. This stage uses cached traces only, excludes evaluation and held entities, and never promotes classifications.
+
 ## V5.2.1 development diagnostics
 
 Run `python benchmark521.py --lock <freeze_sha256> --out output/v521` using the saved V5.2 comparison with MiniLM and E5. Read the [diagnostic guide](docs/engineering/V521_AUDIT.md) before sharing the blind development packet. The original freeze stays intact. No evaluation labels are used.
