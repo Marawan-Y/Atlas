@@ -4,6 +4,56 @@ Explore a fixed 8 December 2026 German legal-entity snapshot and enrich active e
 
 **Start here** — Open Atlas-Demo.html for an offline preview, then Atlas-Walkthrough.html for the Arabic design and business review. The dashboard itself is in English. Complete data access requires the app.
 
+## V5.4 technical capabilities
+
+Run `python -S capabilities54.py --cache-lock <saved V5.2.1 cache_lock> --out output/v54` from the project root. Open report.html in the new folder. [Operating guide and evidence limits](docs/engineering/V54_AUDIT.md) explain the frozen V5.3 replay, the six evidence levels and the registry comparison. Works offline with Python 3.10+ and the original exports. A technical signal does not establish a vacancy.
+
+## V5.3 organization and activity profiles
+
+Run `python classify53.py --cache-lock <saved V5.2.1 cache_lock> --out output/v53` from the project root. [Private operating guide](docs/engineering/V53_AUDIT.md) covers provisional comparisons, the blind development extension and qualified use of local scores. This stage uses cached traces only, excludes evaluation and held entities, and never promotes classifications.
+
+## V5.2.1 development diagnostics
+
+Run `python benchmark521.py --lock <freeze_sha256> --out output/v521` using the saved V5.2 comparison with MiniLM and E5. Read the [diagnostic guide](docs/engineering/V521_AUDIT.md) before sharing the blind development packet. The original freeze stays intact. No evaluation labels are used.
+
+## V5.2 private industry benchmark
+
+Run `python benchmark52.py --source output/v51 --out output/v52` with the original profile directory. Open report.html. [Benchmark guide](docs/engineering/V52_AUDIT.md) covers the optional local encoders, grouped learning, independent review and frozen evaluation. The base experiment uses the standard library. No model selection or registry writes.
+
+## V5.1 company profiles and features
+
+Run `python profile51.py --baseline output/v50 --out output/v51` with the actual directory of the original unscored assessment. Open report.html in the new folder. The [profile guide](docs/engineering/V51_AUDIT.md) covers traceable evidence, German and English text, blind review and group separation. The command operates offline and never trains a model or updates the registry.
+
+## V5.0 existing data and employer intelligence readiness
+
+Run `python assess50.py --out output/v50` against your initialized local installation. Open the private report.html to inspect site identity, career evidence, processing history and sector coverage. The [assessment guide](docs/engineering/V50_AUDIT.md) describes the review sample and how to compare a local model. No packages, network access, production changes or V4 checkpoint files are required.
+
+## V4.4 company universe audit
+
+Run `python audit44.py --out output/v44` on an initialized installation. Open the private report.html to compare active pairs. The [registry audit guide](docs/engineering/V44_AUDIT.md) covers identity checks, exclusions, review priorities and rollback. This offline command leaves the production database, verification history and website review gates intact.
+
+## V4.3.2 reverse legal search
+
+[Plan or replay the controlled discovery trial](docs/engineering/V432_AUDIT.md). The Python CLI works offline. A separate connected search adapter collected indexed evidence on ten previously missing companies. Two domains passed screening. Two conflicting alternatives remain held. No selections or registry rows changed.
+
+## V4.3.1 regional discovery
+
+[Run the regional benchmark](docs/engineering/V431_AUDIT.md) to compare a permitted Overpass extract against the frozen cohort. The default run is offline. Regional acquisition and company checks are separate operations. The two regional trials yielded no eligible OSM pairs. Company checks require a separate live work order.
+
+## V4.3 source comparison
+
+Use [the offline V4.3 guide](docs/engineering/V43_AUDIT.md) to compare local OpenStreetMap, legal notice and directory observations on the frozen 1,000 entities. The CLI keeps the 77 selections and the original checkpoint intact. Independent review remains open.
+
+## V4.2.4 verification console
+
+With the original test worktree and pilot files, run `python benchmark42.py`. Review the [batch order, evidence rules, tests and rollback](docs/engineering/V42_AUDIT.md). The console opens idle. For the completed P3 pilot, follow the [offline upgrade and review guide](docs/engineering/V424_AUDIT.md). Keep live batches paused. It uses a separate checkpoint and never publishes to the registry.
+
+## Engineering handoff and V4 review
+
+[Engineer brief](docs/engineering/MASTER_PROMPT.md) · [Project knowledge](docs/engineering/PROJECT_KNOWLEDGE.md) · [Work orders](docs/engineering/WORK_ORDERS.md) · [V4 runbook and audit](docs/engineering/V4_AUDIT.md)
+
+V4 and V4.1 are separate evaluation commands. The original dashboard continues to use V3. Keep the original benchmark export before running any refresh.
+
 ## V3 · start with a benchmark
 
 [Arabic workflow and audit](docs/V3-AUDIT.md) · [Test record](docs/V3-RESULTS.md) · [Optional files](warehouse/README.md) · [Previous V2 audit](docs/V2-AUDIT.md)
