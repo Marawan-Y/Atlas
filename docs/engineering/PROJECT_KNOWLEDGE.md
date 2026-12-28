@@ -85,3 +85,9 @@ WO-015 accepts the Windows V5.2 prediction run on fdd3325. Rule and MiniLM cover
 ## V5.3 handoff · 28 December 2026
 
 WO-016 accepts the V5.2.1 Windows run and the V5.2.2 provisional scoring pass. M02 is the comparator. The old AI pilot informed development of the rules, so matches on that pilot do not estimate generalization. [V5.3](V53_AUDIT.md) separates organization, economic activity and mention-level signals. The member sector does not establish an association's own activity. Use the private profiles as development inputs for technical capabilities. Do not filter employers by primary sector or infer hiring from mentions. Keep evaluation, official coding, live discovery and production qualification separate.
+
+## V5.4 handoff · 28 December 2026
+
+WO-017 accepts the V5.3 Windows development run on 715f4cf. Keep primary industry provisional. [Technical intelligence](V54_AUDIT.md) replays the prior decisions but reads technical evidence independently from frozen V5.1 observations, including records without an industry. Organization prevalence differs between the active registry and the development subset. Use the descriptive slices and diagnostic excerpts to investigate concentration. Avoid causal claims and sector-based exclusions.
+
+Future employer intelligence should distinguish offerings, operational use, in-house work, historical listings and weak leads. Check the original observation and date before reuse. No live vacancy confirmation, eligibility ranking, model selection or production release in V5.4.

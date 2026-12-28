@@ -133,3 +133,11 @@ Copy into a new entry. Give it a unique ID, date, assigned engineer, base SHA, o
 
 - Use the frozen V5.1 profiles and V5.2.1 traces. Separate organizational form, activity and secondary evidence. Detect poor inputs, represent missing decisions and test both E5 margins. Preserve the development pilot and extend it by up to 100 unrelated groups.
 - No use of evaluation labels, recruitment claims, state updates, production selection, paid services or release. No network or encoder inference in the V5.3 command. [Validation, handoff and rollback](V53_AUDIT.md).
+
+## ATLAS-WO-017 · V5.4 technical capabilities intelligence
+
+28 December 2026 · Atlas technical lead · base 715f4cf · draft PR 3. Implementation and offline qualification complete. Full operator replay and independent precision remain open.
+
+- Keep every development entity. Bind technical signals to their dated excerpts, preserve conflicting contexts, and segregate role links, observed past listings and unknown current availability.
+- Describe finance concentration, missing industry evidence and differences in organization mix with a small diagnostic sample. Use no evaluation labels, live calls, downloads of models, paid services or state updates.
+- [Operating procedure, checks and rollback](V54_AUDIT.md). Development branch only.
